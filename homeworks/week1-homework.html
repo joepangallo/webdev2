@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 1 Homework — Node &amp; Express Foundations</title>
+<style>
+  :root { --ink:#1a1a1a; --accent:#0b5394; --rule:#c9d4e0; --code-bg:#f4f6f8; --warn-bg:#fdf3e3; --warn-border:#d9a441; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); line-height: 1.55; max-width: 880px; margin: 0 auto; padding: 32px 24px 64px; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 4px; }
+  h2 { font-size: 1.35rem; color: var(--accent); border-bottom: 2px solid var(--rule); padding-bottom: 4px; margin-top: 40px; }
+  h3 { font-size: 1.08rem; margin-top: 26px; }
+  .course { font-size: 1.05rem; color: #444; margin: 0 0 18px; }
+  .meta { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 18px 0; background: #fbfcfe; }
+  .meta p { margin: 4px 0; }
+  .callout { border-left: 4px solid var(--warn-border); background: var(--warn-bg); padding: 10px 16px; margin: 18px 0; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .pts { font-weight: bold; color: var(--accent); }
+  .q { margin: 14px 0; }
+  .q .stem { margin-bottom: 4px; }
+  pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; break-inside: avoid; font-size: 0.86rem; line-height: 1.45; }
+  code { font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 0.92em; }
+  pre code { font-size: 1em; }
+  table { border-collapse: collapse; margin: 12px 0; }
+  th, td { border: 1px solid var(--rule); padding: 6px 12px; text-align: left; }
+  th { background: var(--code-bg); }
+  .nameline { display: flex; gap: 32px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .nameline span { border-bottom: 1px solid #888; min-width: 240px; padding-bottom: 2px; }
+  ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 4px 0; }
+  .small { font-size: 0.92rem; color: #444; }
+  @media print {
+    body { padding: 0; max-width: none; }
+    pre, .meta, .callout { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Week 1 Homework — Node &amp; Express Foundations</h1>
+<p class="course">Web Development II · Week 1 of 4 · 100 points</p>
+
+<div class="nameline">
+  <span>Name: </span>
+  <span>Date: </span>
+  <span>Student ID (last two digits): </span>
+</div>
+
+<div class="meta">
+  <p><strong>What this covers:</strong> everything from Week 1 of the course site — why servers exist, Node and the JavaScript runtime, your first Node program and the built-in <code>http</code> module, npm and <code>package.json</code>, your first Express app and routes, handling GET and POST requests, and debugging.</p>
+  <p><strong>Tools you need:</strong> Node.js 26 (LTS) and npm, a terminal, a code editor, and a browser. Express 5 is installed with npm in Part C. Check your versions with <code>node -v</code> and <code>npm -v</code> before you start.</p>
+  <p><strong>Estimated time:</strong> about 5–6 hours, including setup. Start early — several parts ask you to run code, observe what actually happens, and explain it, which cannot be done in one rushed sitting.</p>
+  <p><strong>Your personal port:</strong> throughout this homework, your server listens on <strong>PORT = 3000 + the last two digits of your student ID</strong>. (Example: ID ending in 42 → port 3042.) Your port must be the same in your code, your terminal output, and your screenshots. Wherever this homework says "your port," it means that number.</p>
+</div>
+
+<div class="callout">
+  <strong>Read this first — how to work and submit</strong>
+  Open this file in your browser to read it. <strong>Do not type your answers into this HTML file.</strong> Write your answers in a separate document (Word, Google Docs, or PDF) with the part and question numbers labeled (A1, A2, B1, …). The deliverable is a <strong>repo link</strong>: put everything for this homework in one repository (for example on GitHub) and submit the link to it in the Blackboard submission text box — do <strong>not</strong> paste code into the Blackboard text box, which destroys indentation and changes quotes. Your repository will contain: (1) your answers document, (2) your <code>server.js</code>, (3) your <code>package.json</code>, and (4) any screenshots or pasted terminal output a question asks for. Make sure the repository is public, or shared so your instructor can open it, and <strong>never include <code>node_modules</code></strong> in it — Part C explains why.
+</div>
+
+<div class="callout">
+  <strong>Honesty and AI policy</strong>
+  You may use the course site, your notes, and documentation freely. If you use an AI assistant, it may explain concepts and help you understand an error message, but the code and answers you submit must be yours, and you must be able to explain every line. Be aware: several questions ask for output from <em>your</em> machine, on <em>your</em> port, with <em>your</em> name in the response — that evidence cannot be copied. In Week 2, each student will spend a few minutes walking the instructor through their <code>server.js</code> live and making a one-line change on the spot. If you cannot explain it, it does not count as your work.
+</div>
+
+<h2>Part A — Concepts, Applied <span class="pts">(10 points)</span></h2>
+<p>Short answers: 2–4 sentences each unless a question says otherwise. Definitions copied from the site earn no credit — every question asks you to <em>use</em> the idea.</p>
+
+<div class="q"><p class="stem"><strong>A1. Vending machine or short-order cook? (2 pts)</strong> Week 1 compared a static response to a vending machine (the exact same item, prepared in advance, handed to everyone) and a dynamic response to a short-order cook (made fresh for each order). Classify each of these as <strong>static</strong> or <strong>dynamic</strong>, with a one-line reason for each: (a) the course syllabus PDF; (b) a gradebook page showing <em>your</em> current grades; (c) the weather for a ZIP code you type in; (d) the school logo image shown at the top of every page.</p></div>
+
+<div class="q"><p class="stem"><strong>A2. What a runtime is — proved by two failures. (2 pts)</strong> Two experiments: (1) In a Node program, the line <code>document.querySelector('h1')</code> fails. (2) In a browser's console, <code>require('http')</code> fails. Explain, in your own words, what a <em>runtime</em> is, and use that explanation to say why each of the two lines fails in one place but the same JavaScript language works fine in both.</p></div>
+
+<div class="q"><p class="stem"><strong>A3. Trace one request through your own server. (2 pts)</strong> In Part D you will build a route <code>GET /about</code> that answers with a sentence containing your name. Trace a request to <code>http://localhost:YOURPORT/about</code> on its whole journey: list each step from typing the URL to seeing the sentence, and label every step <strong>client</strong> or <strong>server</strong> (the "two halves of every web app"). End by naming the exact line of your code that produces the response, and the status code it sends.</p></div>
+
+<div class="q"><p class="stem"><strong>A4. One worker, a waiting line. (2 pts)</strong> Node runs your code on a single thread — one worker. Suppose your server receives a request that needs data from a slow source, so the answer cannot be ready for two full seconds. (a) While that request is waiting, what can the one worker do? (b) What would happen to every other visitor if the worker instead stood and watched the slow source until it answered (blocking)? Answer using the waiting-line picture from the site.</p></div>
+
+<div class="q"><p class="stem"><strong>A5. Predict, run, explain. (2 pts)</strong> Here is a complete program from the site:</p>
+<pre><code>console.log(1);
+setTimeout(() => console.log(2), 0);
+console.log(3);</code></pre>
+<p class="stem">(a) <strong>Predict:</strong> write down the order the three numbers will print, before running anything. (b) <strong>Run</strong> it with Node and paste the actual output. (c) <strong>Explain:</strong> the wait was zero milliseconds, so why did that number not print second? Your explanation must use the words "event loop" or "callback" correctly. You earn the point for the explanation even if your prediction was wrong — but the prediction must be written before you run it.</p></div>
+
+<h2>Part B — Reading Real Code: the <code>http</code> Module and Ports <span class="pts">(15 points)</span></h2>
+<p>This is the course site's first server, with one line added (line 4) so it logs every request it receives. Line numbers are shown so questions can point at exact lines.</p>
+
+<pre><code> 1  const http = require('http');
+ 2
+ 3  const server = http.createServer((req, res) =&gt; {
+ 4    console.log('Request received:', req.method, req.url);
+ 5    if (req.url === '/') {
+ 6      res.writeHead(200, { 'Content-Type': 'text/plain' });
+ 7      res.end('Home page');
+ 8    } else if (req.url === '/about') {
+ 9      res.writeHead(200, { 'Content-Type': 'text/plain' });
+10      res.end('About page');
+11    } else {
+12      res.writeHead(404, { 'Content-Type': 'text/plain' });
+13      res.end('Page not found');
+14    }
+15  });
+16
+17  server.listen(3000, () =&gt; {
+18    console.log('Server listening on http://localhost:3000');
+19  });</code></pre>
+
+<div class="q"><p class="stem"><strong>B1. The listening line. (2 pts)</strong> (a) Which line starts the server listening, and on what port? (b) The function passed to <code>createServer</code> on line 3 does nothing until something specific happens — what has to happen before any request can be answered, and which line makes it possible?</p></div>
+
+<div class="q"><p class="stem"><strong>B2. Three visits. (3 pts)</strong> The server is running. For each address, give the <strong>status code</strong> and the <strong>exact response body</strong>: (a) <code>http://localhost:3000/</code> (b) <code>http://localhost:3000/about</code> (c) <code>http://localhost:3000/missing</code>. For (c), also name the line number that produces the answer.</p></div>
+
+<div class="q"><p class="stem"><strong>B3. Predict the terminal. (3 pts)</strong> The server is started fresh, then these three commands run in this order:</p>
+<pre><code>curl http://localhost:3000/
+curl http://localhost:3000/about
+curl http://localhost:3000/missing</code></pre>
+<p class="stem">(a) <strong>Predict</strong> every line the terminal will show, in order, including the startup line. (b) <strong>Run</strong> the listing yourself (save it as <code>http-server.js</code>), run the three commands, and paste the actual terminal output. (c) If your prediction differed anywhere, explain the difference; if it matched exactly, explain why the <code>/missing</code> request still produced a log line even though no page exists for it.</p></div>
+
+<div class="q"><p class="stem"><strong>B4. The extra request. (2 pts)</strong> A classmate runs the same listing, opens <code>http://localhost:3000/</code> in a browser (not curl), and sees <em>two</em> "Request received" lines for that one visit — the second is <code>GET /favicon.ico</code>, and it received a 404. (a) Why did the browser make a second request at all? (b) Why did that request get the 404 branch? Answer both in a sentence or two each.</p></div>
+
+<div class="q"><p class="stem"><strong>B5. Ports are numbered doors. (3 pts)</strong> (a) Match each port to what usually listens behind it: <strong>80, 443, 3000, 5173, 3306, 27017</strong> — choose from: plain HTTP on the public web; HTTPS; a Node development server (this course); a Vite front-end development server; MySQL; MongoDB. (b) Two programs on one computer try to listen on the same port at the same time. In one sentence: what happens to the second one, and what is the error called? (You will meet it again in Part F.)</p></div>
+
+<div class="q"><p class="stem"><strong>B6. Now write a branch yourself. (2 pts)</strong> Add one branch to the listing so that <code>http://localhost:3000/contact</code> answers with status 200 and the body <code>Contact page</code>, following the exact pattern of the existing branches. Write out the exact lines you added and state precisely where they go (after which line, and why they must go there and not after line 13's block).</p></div>
+
+<h2>Part C — npm and <code>package.json</code> <span class="pts">(15 points)</span></h2>
+<p>Work in a fresh folder named <code>week1-hw</code>. This project grows through Parts D, E, and F — keep everything in this one folder.</p>
+
+<div class="q"><p class="stem"><strong>C1. Initialize and install. (3 pts)</strong> In the <code>week1-hw</code> folder, run <code>npm init</code> (press Enter through the prompts, or use <code>npm init -y</code>), then run <code>npm install express</code>. Submit: (a) the complete contents of the <code>package.json</code> file those commands produced, pasted into your answers document; (b) the output of <code>node -v</code> and <code>npm -v</code> on your machine; (c) the exact version of Express that was installed, as shown in your <code>package.json</code>.</p></div>
+
+<div class="q"><p class="stem"><strong>C2. The three artifacts. (4 pts)</strong> After C1, your folder holds three things npm created or updated: <code>package.json</code>, <code>package-lock.json</code>, and the <code>node_modules</code> folder. (a) For each one, in one or two sentences: what is it, and what job did it do in the install you just ran? (b) You delete <code>node_modules</code> entirely. Which single command brings it back, and which of the three files decides the <em>exact</em> versions that come back? (c) In one sentence: why do the submission instructions for this homework forbid including <code>node_modules</code> in a zip?</p></div>
+
+<div class="q"><p class="stem"><strong>C3. Dependency or devDependency? (4 pts)</strong> npm records packages in two places in <code>package.json</code>: <code>dependencies</code> (needed for the app to run in production) and <code>devDependencies</code> (needed only while you are developing it). For each package below, state which of the two it belongs in, with a one-line reason based on the job described: (a) <strong>express</strong> — your server's code loads it to answer requests; (b) <strong>nodemon</strong> — restarts your server automatically each time you save a file while developing; (c) <strong>prettier</strong> — reformats your source code files when you run it; (d) <strong>vitest</strong> — runs your test files so you can check your code before submitting. (1 pt each.)</p></div>
+
+<div class="q"><p class="stem"><strong>C4. Semantic versioning. (4 pts)</strong> Version numbers are <code>major.minor.patch</code>. A made-up package keeps the arithmetic honest: your <code>package.json</code> lists <code>"cool-lib": "^2.4.1"</code>. (a) cool-lib 2.5.0 is released. On a fresh install with no lock file, do you get it? Why or why not? (b) cool-lib 3.0.0 is released. Same question. (c) How does the range <code>~2.4.1</code> behave differently from <code>^2.4.1</code> — which versions can each one accept? (d) Lock-file scenario, back to a real package: your range for express is <code>^5.1.0</code>, your <code>package-lock.json</code> pins 5.1.0, and express 5.2.0 now exists. With that lock file present in the folder, a fresh <code>npm install</code> gives you which version — and which file wins, the range or the lock?</p></div>
+
+<h2>Part D — Build It: Your First Express App <span class="pts">(25 points)</span></h2>
+<p>In your <code>week1-hw</code> folder, create <code>server.js</code> and build the app below, step by step. Use CommonJS (<code>require</code>), exactly as the course site does. Your app must listen on <strong>your personal port</strong> (3000 + last two digits of your student ID), and the <code>app.listen</code> call must use the course pattern whose callback checks its <code>err</code> argument first and reports a failed start honestly instead of printing a success message. Submit the complete <code>server.js</code> file plus the evidence each step asks for.</p>
+
+<div class="q"><p class="stem"><strong>D1. The home route. (5 pts)</strong> <code>GET /</code> responds with exactly: <code>Welcome to Web Development II</code>. Evidence: paste the response you get from <code>curl http://localhost:YOURPORT/</code>.</p></div>
+
+<div class="q"><p class="stem"><strong>D2. The about route — with your name. (5 pts)</strong> <code>GET /about</code> responds with one sentence that includes <strong>your own full name</strong> and the course name, for example: "This server was built by [Your Name] for Web Development II, Week 1." Evidence: paste the <code>curl</code> response.</p></div>
+
+<div class="q"><p class="stem"><strong>D3. A literal path with slashes. (5 pts)</strong> <code>GET /week/1</code> responds with one sentence summarizing what Week 1 covered. The path is a <em>literal</em> path — register it exactly as written. (Route parameters such as <code>/week/:id</code> are a later week's topic; do not use one here.) Evidence: paste the <code>curl</code> response.</p></div>
+
+<div class="q"><p class="stem"><strong>D4. Made fresh, every time. (5 pts)</strong> <code>GET /time</code> responds with the server's current time, built at the moment of the request (for example, using <code>new Date().toLocaleTimeString()</code> inside the handler). (a) Paste the responses from loading the route <strong>three times</strong>, a few seconds apart. (b) What changes between the three responses — and is this route the vending machine or the short-order cook? One or two sentences, using your Part A vocabulary. (3 pts for the working route and evidence, 2 pts for the explanation.)</p></div>
+
+<div class="q"><p class="stem"><strong>D5. The page you never wrote. (5 pts)</strong> With your server running, visit <code>http://localhost:YOURPORT/nope</code> in a browser. (a) Paste the exact text the browser shows and the status code (check the browser's developer tools, Network tab, or use <code>curl -i</code>). (b) You never wrote a route for <code>/nope</code> — so who answered, and why? (c) The Week 1 debugging section gives this built-in page a name, in the form "Cannot GET …". What is that name for the address you visited?</p></div>
+
+<h2>Part E — Handling GET and POST Requests <span class="pts">(20 points)</span></h2>
+<p>Keep building in the same <code>server.js</code>. GET means "give me something"; POST means "here is something new." Submit the updated complete <code>server.js</code> (the same file, grown — not a second file) plus the evidence asked for.</p>
+
+<div class="q"><p class="stem"><strong>E1. Reading the query string. (6 pts)</strong> Add <code>GET /search</code>, which reads the query value <code>q</code> (as in <code>/search?q=node</code>) and responds <code>You searched for: </code> followed by that value. (a) <strong>Predict first:</strong> for each of these, write the exact response you expect — <code>/search?q=node+rocks</code> and <code>/search</code> with no query string at all. (b) <strong>Test:</strong> paste the two actual responses. (c) <strong>Explain:</strong> in the first, what happened to the <code>+</code>? In the second, where did the word in the response come from, given that the visitor typed nothing? (2 pts prediction + tests, 4 pts explanations.)</p></div>
+
+<div class="q"><p class="stem"><strong>E2. A form that talks to your server. (9 pts)</strong> Build the signup flow, exactly in this order in your file: (1) the line <code>app.use(express.urlencoded({ extended: true }));</code> placed <strong>before</strong> the POST route below; (2) <code>GET /signup</code>, which responds by sending this HTML form (note how the form is served — by a route in your server, not from a separate file):</p>
+<pre><code>&lt;form method="POST" action="/signup"&gt;
+  &lt;label&gt;Name: &lt;input type="text" name="name"&gt;&lt;/label&gt;
+  &lt;label&gt;Email: &lt;input type="email" name="email"&gt;&lt;/label&gt;
+  &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+<p class="stem">(3) <code>POST /signup</code>, which logs <code>req.body</code> to the terminal with <code>console.log</code> and responds <code>Thanks for signing up, </code> followed by the submitted name and <code>!</code>. Then, in your browser, open the form, enter <strong>your own first name</strong> and the email <code>me@example.com</code>, and submit. Submit as evidence: (a) the exact raw payload the browser sent — find it in developer tools (Network tab, the POST request, Payload) or construct it exactly as the browser encodes it; (b) the exact line your terminal logged; (c) the exact response shown in the browser. (3 pts each.)</p></div>
+
+<div class="q"><p class="stem"><strong>E3. Query strings, on paper. (3 pts)</strong> No running code for this one — predict what Express puts in <code>req.query</code> for each address, and say exactly what the value is <em>and</em> its type: (a) <code>/search?n=5</code> — what is <code>req.query.n</code>? (b) <code>/search?tag=a&amp;tag=b</code> — what is <code>req.query.tag</code>? (c) <code>/search?q=hello%20world</code> — what is <code>req.query.q</code>?</p></div>
+
+<div class="q"><p class="stem"><strong>E4. Break it on purpose. (2 pts)</strong> Comment out the <code>express.urlencoded</code> line from E2, restart your server, and submit the form again. (a) Paste the exact error message the server reports and the HTTP status the browser receives. (b) Restore the line, restart, and confirm the form works again. In one sentence: what does that one line do, and why was <code>req.body</code> empty of usable data without it? Keep the restored, working version in the <code>server.js</code> you submit.</p></div>
+
+<h2>Part F — Debugging and Error Handling <span class="pts">(15 points)</span></h2>
+<p>Week 1's rules: read the error message first — it is never wrong about what it looked for; <code>console.log</code> is a flashlight — shine it where you cannot see; and the three classic beginner errors below should become sights you recognize on sight.</p>
+
+<div class="q"><p class="stem"><strong>F1. The port is already taken. (3 pts)</strong> A student starts their server, forgets it is running, opens a second terminal, and starts it again. The second copy's terminal shows:</p>
+<pre><code>Error: listen EADDRINUSE: address already in use :::3042</code></pre>
+<p class="stem">(a) In one sentence: what actually happened? (b) What is the correct fix? (c) The site warns against one tempting wrong fix — changing the port number and moving on. Why is that fix a trap? One sentence.</p></div>
+
+<div class="q"><p class="stem"><strong>F2. "Cannot GET". (3 pts)</strong> A student's browser shows <code>Cannot GET /about</code>. Their code contains this line, exactly as typed:</p>
+<pre><code>app.get('/About', (req, res) =&gt; { res.send('About this course'); });</code></pre>
+<p class="stem">(a) The server is running and the route looks right — why did Express answer with its built-in page instead? (b) Give the corrected line. (c) State the general rule this teaches about paths, in one sentence.</p></div>
+
+<div class="q"><p class="stem"><strong>F3. The module that is not there. (3 pts)</strong> A student's program begins <code>const helpers = require('./sever');</code> — but the file on disk is named <code>server.js</code>. Node answers:</p>
+<pre><code>Error: Cannot find module './sever'
+Require stack:
+- /home/student/week1-hw/main.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)</code></pre>
+<p class="stem">(a) What is the fix? (b) Reading the stack trace: which line in this output points at the <em>student's own</em> file, and why do you skip the <code>node:internal/…</code> frames when hunting a bug? (c) The same "Cannot find module" headline appears when code does <code>require('express')</code> in a project where <code>npm install</code> was never run. In one sentence: why is it the same error, even though "express" is spelled perfectly?</p></div>
+
+<div class="q"><p class="stem"><strong>F4. Catching errors on purpose: try / catch. (6 pts)</strong> Add this route to your server, exactly as written:</p>
+<pre><code>app.get('/parse', (req, res) =&gt; {
+  const data = JSON.parse(req.query.data);
+  res.send('Parsed OK: ' + JSON.stringify(data));
+});</code></pre>
+<p class="stem">(a) Visit <code>http://localhost:YOURPORT/parse?data=notjson</code>. Paste what the browser receives and the error the terminal reports. (b) Before fixing anything, use the flashlight: add a <code>console.log</code> inside the handler that prints the raw value of <code>req.query.data</code> before the parse line, reload the same bad address, and paste the log line it produces. (c) Now wrap the parse in a <code>try / catch</code>: on success the route answers as before; on failure it answers with a friendly sentence that includes the error's message, and the server must stay alive. Submit your final route code, plus the browser's response for <code>/parse?data=notjson</code> and for <code>/parse?data=%7B%22a%22%3A1%7D</code>. (2 pts each for a, b, c.)</p></div>
+
+<hr>
+<p class="small"><strong>Before you submit, check:</strong> answers document labeled by question number · complete final <code>server.js</code> (Parts D, E, F4 all in the one file, form working, urlencoded line restored) · <code>package.json</code> attached as its own file and also pasted at C1 · every "paste the output" item actually pasted · your port is the same everywhere · your name is in the <code>/about</code> response · no <code>node_modules</code> anywhere in what you upload. Point values: A 10 · B 15 · C 15 · D 25 · E 20 · F 15 — 100 total.</p>
+
+</body>
+</html>
