@@ -12,10 +12,28 @@
   <script src="../assets/js/course.js"></script>
   <style>
     /* ===== Week 3 page styles. Every selector is prefixed wk3- ===== */
-    .wk3-flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
-    .wk3-flow .arr { color: var(--ink-3); font-family: var(--font-mono); }
     .wk3-note { font-size: .88rem; color: var(--ink-2); margin: 6px 0 0; }
-    .wk3-doc { font-family: var(--font-mono); font-size: .85rem; }
+    .wk3-split th { background: var(--surface-2); font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); }
+    .wk3-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: .92rem; }
+    .wk3-toolbar p { margin: 0; color: var(--ink-2); }
+    .wk3-breakdown { border-left: 3px solid var(--mod); margin: -0.4em 0 1.35em; }
+    .wk3-breakdown > summary { font-size: .92rem; }
+    .wk3-breakdown h4 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
+    .wk3-breakdown h4:first-of-type { margin-top: 2px; }
+    .wk3-lines td:first-child { width: 3.6rem; white-space: nowrap; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-3); }
+    .wk3-lines td:nth-child(2) { width: 38%; }
+    .wk3-lines td:nth-child(2) code, .wk3-params td:first-child code { white-space: pre-wrap; word-break: break-word; font-size: .81rem; }
+    .wk3-params td:nth-child(2) { white-space: nowrap; font-size: .82rem; color: var(--ink-3); }
+    @media (max-width: 640px) {
+      .wk3-lines thead, .wk3-params thead { display: none; }
+      .wk3-lines tbody, .wk3-lines tr, .wk3-lines td,
+      .wk3-params tbody, .wk3-params tr, .wk3-params td { display: block; width: auto !important; }
+      .wk3-lines tr, .wk3-params tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+      .wk3-lines tr:last-child, .wk3-params tr:last-child { border-bottom: 0; }
+      .wk3-lines td, .wk3-params td { border: 0; padding: 2px 0; }
+      .wk3-params td:nth-child(2) { white-space: normal; }
+    }
   </style>
 </head>
 <body data-module="wk3">
@@ -28,14 +46,19 @@
   <aside class="callout listen">
     <strong>Listen: the Week 3 audio companion</strong>
     <p>This episode covers how websites remember things: cookies, sessions, files, and real databases — with the full create, read, update, delete cycle in both MongoDB and MySQL.</p>
-    <audio controls preload="metadata" src="../audio/wk3.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk3-transcript.txt">Read the episode transcript</a> (text file).</p>
+    <audio controls preload="metadata" src="../audio/wk3.mp3"></audio>
+    <p class="small"><a href="../audio/wk3-transcript.txt">Read the episode transcript</a> (text file).</p>
   </aside>
 
-<aside class="callout tip">
-  <strong>Stuck on setup or an error?</strong>
-  <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
-</aside>
+  <aside class="callout tip">
+    <strong>Stuck on setup or an error?</strong>
+    <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
+  </aside>
+
+  <div class="wk3-toolbar">
+    <p><strong>Every code sample on this page includes a line-by-line &amp; parameter breakdown</strong> right beneath it.</p>
+    <button type="button" class="btn small ghost" id="wk3-toggle-all" aria-expanded="false">Expand all code breakdowns</button>
+  </div>
 
 
   <!-- ===================================================== 3.1 -->
@@ -88,6 +111,40 @@
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>cookies.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Creates the Express application object.</td></tr>
+          <tr><td>L4</td><td><code>app.get('/visit', (req, res) =&gt; {</code></td><td>Registers a <code>GET</code> route at <code>/visit</code>.</td></tr>
+          <tr><td>L5</td><td><code>// The browser sends saved cookies in the Cookie header.</code></td><td>Comment explaining where incoming cookies live on the HTTP request.</td></tr>
+          <tr><td>L6</td><td><code>const cookies = req.headers.cookie || '';</code></td><td>Reads the raw <code>Cookie</code> header string (Express lowercases header names); falls back to <code>''</code> on a first visit when no header was sent.</td></tr>
+          <tr><td>L8</td><td><code>if (cookies.includes('visited=yes')) {</code></td><td>Checks whether the raw cookie string contains the exact pair <code>visited=yes</code>.</td></tr>
+          <tr><td>L9</td><td><code>res.send('Welcome back! Your browser sent the visited cookie.');</code></td><td>Answers a returning visitor without needing to set the cookie again.</td></tr>
+          <tr><td>L10</td><td><code>} else {</code></td><td>Branch run when the visitor has not sent the <code>visited=yes</code> cookie.</td></tr>
+          <tr><td>L11</td><td><code>// res.cookie() adds a Set-Cookie header to the response.</code></td><td>Comment explaining what <code>res.cookie()</code> does under the hood.</td></tr>
+          <tr><td>L12</td><td><code>res.cookie('visited', 'yes');</code></td><td>Attaches a <code>Set-Cookie: visited=yes; Path=/</code> header asking the browser to store this cookie.</td></tr>
+          <tr><td>L13</td><td><code>res.send('First visit! We just set a cookie named visited.');</code></td><td>Sends the first-visit message along with the <code>Set-Cookie</code> header.</td></tr>
+          <tr><td>L14</td><td><code>}</code></td><td>Closes the <code>if / else</code> statement.</td></tr>
+          <tr><td>L15</td><td><code>});</code></td><td>Closes the route handler and <code>app.get()</code> call.</td></tr>
+          <tr><td>L17</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts the server on port <code>3000</code> and logs startup confirmation.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/visit'</code></td><td>1st arg to app.get()</td><td>URL path matched by this route.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Request object (<code>req.headers.cookie</code> holds the incoming cookie string) and Response object (<code>res.cookie()</code>, <code>res.send()</code>).</td></tr>
+          <tr><td><code>'visited=yes'</code></td><td>Arg to .includes()</td><td>Substring searched for inside the raw <code>Cookie</code> header.</td></tr>
+          <tr><td><code>'visited', 'yes'</code></td><td>1st & 2nd args to res.cookie()</td><td>Cookie name (<code>visited</code>) and string value (<code>yes</code>); Express defaults <code>Path</code> to <code>/</code>.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Run it, then ask for the page twice — once with no cookie, once sending the cookie back, exactly as a browser would:</p>
 
@@ -145,6 +202,31 @@ Listening on port 3000</div>
         sameSite: 'lax'
       });
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>res.cookie()</code> with attributes</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>res.cookie('theme', 'dark', {</code></td><td>Starts setting a cookie named <code>theme</code> with value <code>dark</code> and an options object for its attributes.</td></tr>
+          <tr><td>L2</td><td><code>maxAge: 24 * 60 * 60 * 1000, // one day, in milliseconds</code></td><td>Sets cookie lifetime to 86,400,000 ms (Express converts this to <code>Max-Age=86400</code> seconds in the HTTP header).</td></tr>
+          <tr><td>L3</td><td><code>httpOnly: true,</code></td><td>Adds the <code>HttpOnly</code> flag so client-side JavaScript (<code>document.cookie</code>) cannot read this cookie.</td></tr>
+          <tr><td>L4</td><td><code>sameSite: 'lax'</code></td><td>Adds <code>SameSite=Lax</code>, blocking the cookie on most cross-site subrequests while keeping normal top-level link navigation working.</td></tr>
+          <tr><td>L5</td><td><code>});</code></td><td>Closes the options object and finishes the <code>res.cookie()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'theme'</code></td><td>1st arg to res.cookie()</td><td>Name of the cookie to store in the browser.</td></tr>
+          <tr><td><code>'dark'</code></td><td>2nd arg to res.cookie()</td><td>String value stored under that cookie name.</td></tr>
+          <tr><td><code>maxAge</code></td><td>Option (3rd arg object)</td><td>Lifetime in <strong>milliseconds</strong> (unlike the HTTP <code>Max-Age</code> header, which is in seconds).</td></tr>
+          <tr><td><code>httpOnly</code></td><td>Option (boolean)</td><td>When <code>true</code>, hides the cookie from browser JavaScript to mitigate XSS theft.</td></tr>
+          <tr><td><code>sameSite</code></td><td>Option ('lax' | 'strict' | 'none')</td><td>Controls cross-site sending to defend against CSRF attacks; <code>'lax'</code> is the standard safe default.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p><strong>Example — one <code>Set-Cookie</code> line, read flag by flag:</strong></p>
     <div class="output">Set-Cookie: sid=k9f2x; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600
@@ -163,12 +245,12 @@ Max-Age=3600  keep it for 3600 seconds (one hour), then discard it</div>
     </aside>
 
     <h3>Try it: read a cookie string</h3>
-    <p>When cookies arrive, they reach your code as one long string: <code>"visited=yes; theme=dark; cart=3"</code>. Pairs are joined by <code>"; "</code>, and each pair is <code>name=value</code>. Finish the parser below so it turns that string into an object you can look values up in. Notice that every value stays a <em>string</em> — <code>cart</code> comes back as <code>"3"</code>, not the number <code>3</code>, because cookies are text.</p>
+    <p>When cookies arrive, they reach your code as one long string: <code>"visited=yes; theme=dark; cart=3"</code>. Pairs are joined by <code>"; "</code>, and each pair is <code>name=value</code>. Read and experiment with the parser below — it turns that string into an object you can look values up in. Notice that every value stays a <em>string</em> — <code>cart</code> comes back as <code>"3"</code>, not the number <code>3</code>, because cookies are text.</p>
 
     <div class="playground" data-title="Try it: parse a cookie string" data-preview="false" data-height="300">
       <textarea data-lang="js">function parseCookies(header) {
   const cookies = {};
-  const parts = String(header).split(';');
+  const parts = String(header || '').split(';');
   for (const part of parts) {
     const eq = part.indexOf('=');
     if (eq === -1) continue; // not a name=value pair: skip it
@@ -197,6 +279,42 @@ console.log('Names:', Object.keys(jar).join(', '));
       ]
       </script>
     </div>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>parseCookies</code> playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>function parseCookies(header) {</code></td><td>Declares <code>parseCookies</code> accepting one raw <code>Cookie</code> header string.</td></tr>
+          <tr><td>L2</td><td><code>const cookies = {};</code></td><td>Creates an empty object to map each cookie name to its string value.</td></tr>
+          <tr><td>L3</td><td><code>const parts = String(header || '').split(';');</code></td><td>Safely coerces missing/null headers to <code>''</code> and splits the header at every semicolon into individual <code>name=value</code> pieces.</td></tr>
+          <tr><td>L4</td><td><code>for (const part of parts) {</code></td><td>Loops over each piece in <code>parts</code>.</td></tr>
+          <tr><td>L5</td><td><code>const eq = part.indexOf('=');</code></td><td>Finds the index of the <strong>first</strong> <code>=</code> sign (crucial so values containing extra <code>=</code> signs like base64 tokens stay intact!).</td></tr>
+          <tr><td>L6</td><td><code>if (eq === -1) continue;</code></td><td>Skips any malformed or empty piece that contains no <code>=</code> sign.</td></tr>
+          <tr><td>L7</td><td><code>const name = part.slice(0, eq).trim();</code></td><td>Extracts everything before the first <code>=</code> and strips leading/trailing spaces.</td></tr>
+          <tr><td>L8</td><td><code>const value = part.slice(eq + 1).trim();</code></td><td>Extracts everything after the first <code>=</code> (including any additional <code>=</code> characters) and trims whitespace.</td></tr>
+          <tr><td>L9</td><td><code>if (name) cookies[name] = value;</code></td><td>Stores the string value under <code>cookies[name]</code> as long as <code>name</code> is non-empty.</td></tr>
+          <tr><td>L10</td><td><code>}</code></td><td>Ends the <code>for...of</code> loop.</td></tr>
+          <tr><td>L11</td><td><code>return cookies;</code></td><td>Returns the completed dictionary object.</td></tr>
+          <tr><td>L12</td><td><code>}</code></td><td>Closes <code>parseCookies</code>.</td></tr>
+          <tr><td>L14</td><td><code>const jar = parseCookies('visited=yes; theme=dark; cart=3');</code></td><td>Calls <code>parseCookies</code> with a sample 3-cookie header and stores the result in <code>jar</code>.</td></tr>
+          <tr><td>L15–L18</td><td><code>console.log(...) (4 lines)</code></td><td>Prints <code>jar.theme</code>, <code>jar.cart</code> (still a string!), whether <code>visited === 'yes'</code>, and all cookie names joined by <code>', '</code>.</td></tr>
+          <tr><td>L20–L21</td><td><code>// Your turn: ...</code></td><td>Comment prompting you to test a value containing its own <code>=</code> sign.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>header</code></td><td>Parameter of parseCookies()</td><td>Raw HTTP <code>Cookie</code> header string (e.g. <code>'visited=yes; theme=dark; cart=3'</code>) or <code>undefined</code>.</td></tr>
+          <tr><td><code>';'</code></td><td>Arg to .split()</td><td>Delimiter separating cookies inside a browser's <code>Cookie</code> header.</td></tr>
+          <tr><td><code>'='</code></td><td>Arg to .indexOf()</td><td>First separator between cookie name and value; using <code>indexOf</code> instead of <code>split('=')</code> preserves any <code>=</code> inside the value.</td></tr>
+          <tr><td><code>0, eq / eq + 1</code></td><td>Args to .slice()</td><td>Start and end indices extracting name (before first <code>=</code>) and full value (after first <code>=</code>).</td></tr>
+          <tr><td><code>jar</code></td><td>Arg to Object.keys()</td><td>Object whose own enumerable property names are returned as an array of strings.</td></tr>
+          <tr><td><code>', '</code></td><td>Arg to .join()</td><td>Separator string inserted between cookie names when printing.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <div class="quiz" data-title="Check your understanding: cookies">
       <script type="application/json">
@@ -240,6 +358,42 @@ console.log('Names:', Object.keys(jar).join(', '));
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>session-demo.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express.</td></tr>
+          <tr><td>L2</td><td><code>const session = require('express-session');</code></td><td>Loads the third-party <code>express-session</code> middleware package.</td></tr>
+          <tr><td>L3</td><td><code>const app = express();</code></td><td>Creates the Express application.</td></tr>
+          <tr><td>L5</td><td><code>app.use(session({</code></td><td>Registers the session middleware globally so every request gets a <code>req.session</code> object.</td></tr>
+          <tr><td>L6</td><td><code>secret: 'dev-secret-change-me',</code></td><td>Signing secret used to cryptographically sign the session ID cookie so visitors cannot forge another ID (should come from <code>process.env</code> in real apps).</td></tr>
+          <tr><td>L7</td><td><code>resave: false,</code></td><td>Prevents re-saving unchanged sessions back to the session store on every request.</td></tr>
+          <tr><td>L8</td><td><code>saveUninitialized: true,</code></td><td>Creates and saves a brand-new session even before your route writes anything into <code>req.session</code>.</td></tr>
+          <tr><td>L9</td><td><code>cookie: { httpOnly: true }</code></td><td>Marks the session ID cookie <code>HttpOnly</code> so browser JavaScript cannot read it.</td></tr>
+          <tr><td>L10</td><td><code>}));</code></td><td>Closes the options object, <code>session(...)</code> call, and <code>app.use(...)</code>.</td></tr>
+          <tr><td>L12</td><td><code>app.get('/count', (req, res) =&gt; {</code></td><td>Registers a <code>GET /count</code> route.</td></tr>
+          <tr><td>L13</td><td><code>// req.session is this visitor's private server-side notebook.</code></td><td>Comment explaining the per-visitor session object.</td></tr>
+          <tr><td>L14</td><td><code>req.session.visits = (req.session.visits || 0) + 1;</code></td><td>Reads this visitor's stored <code>visits</code> count (defaulting to <code>0</code> on their first request), adds <code>1</code>, and saves it back on the server.</td></tr>
+          <tr><td>L15</td><td><code>res.send(`Visit number ${req.session.visits}`);</code></td><td>Sends back the updated visit count in the response body.</td></tr>
+          <tr><td>L16</td><td><code>});</code></td><td>Closes the route handler.</td></tr>
+          <tr><td>L18</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>secret</code></td><td>Required option to session()</td><td>String used to sign the <code>connect.sid</code> cookie; prevents tampering with session IDs.</td></tr>
+          <tr><td><code>resave</code></td><td>Option (boolean)</td><td><code>false</code> avoids unnecessary store writes when <code>req.session</code> was not modified.</td></tr>
+          <tr><td><code>saveUninitialized</code></td><td>Option (boolean)</td><td><code>true</code> assigns a session cookie on first visit; login-only apps often set <code>false</code> so cookies are set only after login.</td></tr>
+          <tr><td><code>cookie</code></td><td>Nested options object</td><td>Attributes for the session ID cookie itself (<code>httpOnly: true</code>, plus <code>secure: true</code> over HTTPS and <code>maxAge</code> in production).</td></tr>
+          <tr><td><code>req, res</code></td><td>Route handler parameters</td><td>Express Request (now carrying <code>req.session</code>) and Response objects.</td></tr>
+          <tr><td><code>'/count', 3000</code></td><td>Path & port arguments</td><td>URL path for the counter route and TCP port for the server.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Now watch the count behave. <code>curl</code> forgets cookies between runs unless you give it a <strong>cookie jar</strong> — a file where it saves cookies (<code>-c</code>) and sends them back (<code>-b</code>), doing the job a browser normally does:</p>
 
@@ -317,6 +471,36 @@ sessions["k9f2x"] = { "visits": 3, "cart": ["Dune", "Emma"] }</div>
       const lines = text.trim().split('\n');
       console.log('Lines:', lines.length);
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>fs-demo.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const fs = require('fs');</code></td><td>Loads Node's built-in File System module (no <code>npm install</code> needed).</td></tr>
+          <tr><td>L3</td><td><code>// CREATE: writeFileSync writes a file, replacing it if it exists.</code></td><td>Comment introducing file creation/overwriting.</td></tr>
+          <tr><td>L4</td><td><code>fs.writeFileSync('notes.txt', 'First note\n');</code></td><td>Synchronously creates <code>notes.txt</code> (or overwrites it if it already exists) with one line ending in a newline <code>\n</code>.</td></tr>
+          <tr><td>L6</td><td><code>// APPEND: appendFileSync adds to the end without erasing.</code></td><td>Comment introducing file appending.</td></tr>
+          <tr><td>L7</td><td><code>fs.appendFileSync('notes.txt', 'Second note\n');</code></td><td>Synchronously adds <code>Second note\n</code> to the end of <code>notes.txt</code> while preserving existing content.</td></tr>
+          <tr><td>L9</td><td><code>// READ: readFileSync returns the file's contents as a string.</code></td><td>Comment introducing file reading.</td></tr>
+          <tr><td>L10</td><td><code>const text = fs.readFileSync('notes.txt', 'utf8');</code></td><td>Synchronously reads the entire file and decodes its bytes as a UTF-8 JavaScript string.</td></tr>
+          <tr><td>L11–L12</td><td><code>console.log('File contents:'); / console.log(text);</code></td><td>Prints the heading and the full multi-line file contents.</td></tr>
+          <tr><td>L14</td><td><code>const lines = text.trim().split('\n');</code></td><td>Removes the trailing newline via <code>.trim()</code> so <code>.split('\n')</code> produces 2 lines instead of 3 (with a trailing empty string).</td></tr>
+          <tr><td>L15</td><td><code>console.log('Lines:', lines.length);</code></td><td>Logs the total number of lines (<code>2</code>).</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'fs'</code></td><td>Arg to require()</td><td>Name of Node's built-in file system core module.</td></tr>
+          <tr><td><code>'notes.txt'</code></td><td>1st arg to write/append/readFileSync()</td><td>File path relative to the current working directory (in production apps, use <code>path.join(__dirname, 'notes.txt')</code>).</td></tr>
+          <tr><td><code>'First note\n' / 'Second note\n'</code></td><td>2nd arg to writeFileSync / appendFileSync</td><td>Text content to write; <code>\n</code> is the newline escape character.</td></tr>
+          <tr><td><code>'utf8'</code></td><td>2nd arg to readFileSync()</td><td>Character encoding; tells Node to return a readable string instead of raw binary bytes (a <code>Buffer</code>).</td></tr>
+          <tr><td><code>'\n'</code></td><td>Arg to .split()</td><td>Newline delimiter breaking the multi-line string into an array of lines.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <div class="output">File contents:
 First note
@@ -351,13 +535,13 @@ Lines: 2</div>
     <p>You need a program whose whole job is storing data well: keeping it safe, finding any piece of it quickly, and serving many programs at once. That program is a database, and it is where this week goes next.</p>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Sessions</strong>
-  <p>About four minutes on the coat check: your cookie carries a ticket number, never your data.</p>
-  <audio controls preload="metadata" src="../audio/wk3-sessions.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk3-sessions-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Sessions</strong>
+      <p>About four minutes on the coat check: your cookie carries a ticket number, never your data.</p>
+      <audio controls preload="metadata" src="../audio/wk3-sessions.mp3"></audio>
+      <p class="small"><a href="../audio/wk3-sessions-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: sessions and files">
+    <div class="quiz" data-title="Check your understanding: sessions and files">
       <script type="application/json">
       [
         {"q": "In a session-based app, what does the visitor's cookie actually contain?", "shuffle": true, "choices": ["Only a random session ID — the real data stays on the server", "The visitor's full profile and cart", "A copy of the server's database", "The visitor's password, encrypted"], "answer": 0, "explain": "The cookie is just a ticket. The data lives server-side under that ID, so there is nothing worth stealing or editing in the cookie itself."},
@@ -423,6 +607,30 @@ Lines: 2</div>
         }
       }
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: nested MongoDB book document</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>{</code></td><td>Opens the document (a JavaScript/BSON object).</td></tr>
+          <tr><td>L2</td><td><code>_id: 'bk-1042',</code></td><td>Unique identifier for this document; MongoDB requires every document to have an <code>_id</code> (generated automatically if omitted).</td></tr>
+          <tr><td>L3–L4</td><td><code>title: 'Dune', / author: 'Frank Herbert',</code></td><td>Top-level string fields storing scalar facts about the book.</td></tr>
+          <tr><td>L5</td><td><code>genres: ['Science fiction', 'Adventure'],</code></td><td>Array field storing multiple values directly inside one field (no separate join table required).</td></tr>
+          <tr><td>L6–L9</td><td><code>editions: { paperback: { pages: 688, inStock: true }, ebook: { format: 'EPUB', inStock: true } }</code></td><td>Nested sub-documents — notice <code>paperback</code> carries <code>pages</code> while <code>ebook</code> carries <code>format</code>, demonstrating flexible document shapes.</td></tr>
+          <tr><td>L10</td><td><code>}</code></td><td>Closes the document.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Key fields & types</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>_id</code></td><td>Unique ID field</td><td>Document primary identifier (string here; usually an auto-generated <code>ObjectId</code> in MongoDB).</td></tr>
+          <tr><td><code>genres</code></td><td>Array of strings</td><td>Holds 0 or more genre labels inline inside the book document.</td></tr>
+          <tr><td><code>editions.paperback / editions.ebook</code></td><td>Nested objects</td><td>Embedded documents with fields tailored to each format (number <code>pages</code>, string <code>format</code>, boolean <code>inStock</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Notice what a table would struggle to hold: <code>genres</code> is a list of two values inside one field, and <code>editions</code> is a whole object nested inside the document. Nothing had to be declared in advance — the document simply carries the shape this particular book needs, and the next book's document may carry a different one.</p>
 
     <h3>The same book, both ways</h3>
@@ -446,11 +654,23 @@ Lines: 2</div>
       </div>
       <div data-tab="As MongoDB documents">
         <p>One collection, three documents. Each is a JSON-shaped object with its own <code>_id</code>, and each <em>could</em> carry extra fields the others do not have:</p>
-        <script type="text/plain" class="code" data-lang="js" data-title="The same three books as documents">
+        <script type="text/plain" class="code" data-lang="json" data-title="The same three books as documents">
           { "_id": 1, "title": "Dune", "author": "Frank Herbert" }
           { "_id": 2, "title": "Emma", "author": "Jane Austen" }
           { "_id": 3, "title": "The Hobbit", "author": "J.R.R. Tolkien" }
         </script>
+        <details class="reveal wk3-breakdown">
+          <summary>Line-by-line &amp; parameter breakdown: three JSON book documents</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>{ "_id": 1, "title": "Dune", "author": "Frank Herbert" }</code></td><td>Document 1 in the <code>books</code> collection: numeric <code>_id</code> and two string fields.</td></tr>
+          <tr><td>L2</td><td><code>{ "_id": 2, "title": "Emma", "author": "Jane Austen" }</code></td><td>Document 2: self-contained record with its own unique <code>_id</code>.</td></tr>
+          <tr><td>L3</td><td><code>{ "_id": 3, "title": "The Hobbit", "author": "J.R.R. Tolkien" }</code></td><td>Document 3: same core fields, though MongoDB would allow extra fields on any individual document.</td></tr>
+        </tbody>
+      </table></div>
+        </details>
         <p>Ask for a book and you get back the whole document, fields and all. (Real MongoDB <code>_id</code> values are long generated identifiers, not small numbers — small numbers are used here so the two tabs line up.)</p>
       </div>
     </div>
@@ -525,13 +745,13 @@ Lines: 2</div>
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Relational vs Non-Relational</strong>
-  <p>About four minutes on where a fact lives, and why that decides what it costs to change it.</p>
-  <audio controls preload="metadata" src="../audio/wk3-relational.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk3-relational-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Relational vs Non-Relational</strong>
+      <p>About four minutes on where a fact lives, and why that decides what it costs to change it.</p>
+      <audio controls preload="metadata" src="../audio/wk3-relational.mp3"></audio>
+      <p class="small"><a href="../audio/wk3-relational-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: two families of database">
+    <div class="quiz" data-title="Check your understanding: two families of database">
       <script type="application/json">
       [
         {"q": "What is a schema?", "shuffle": true, "choices": ["The plan declared in advance that says what columns a table has and what kind of value each holds", "A backup copy of the database", "The password for the database server", "A report the database prints each night"], "answer": 0, "explain": "A schema is the structure declared up front. A relational database enforces it: data that does not fit the plan is rejected."},
@@ -566,16 +786,50 @@ Lines: 2</div>
 
       async function main() {
         await client.connect();
-        const db = client.db('bookstore');      // the database
-        const books = db.collection('books');   // the collection
+        try {
+          const db = client.db('bookstore');      // the database
+          const books = db.collection('books');   // the collection
 
-        // ... CRUD happens here (next examples) ...
-
-        await client.close();
+          // ... CRUD happens here (next examples) ...
+        } finally {
+          await client.close();                   // always close, even if a query throws
+        }
       }
 
       main().catch(console.error);
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: connecting to MongoDB</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const { MongoClient } = require('mongodb');</code></td><td>Imports and destructures the <code>MongoClient</code> class from the official <code>mongodb</code> driver package.</td></tr>
+          <tr><td>L3</td><td><code>// One client = one connection to the MongoDB server.</code></td><td>Comment explaining the role of <code>MongoClient</code>.</td></tr>
+          <tr><td>L4</td><td><code>const client = new MongoClient('mongodb://localhost:27017');</code></td><td>Creates a client configured with the MongoDB connection URI (not connected yet).</td></tr>
+          <tr><td>L6</td><td><code>async function main() {</code></td><td>Declares an <code>async</code> wrapper function so we can use <code>await</code> for network calls.</td></tr>
+          <tr><td>L7</td><td><code>await client.connect();</code></td><td>Opens the network connection to the MongoDB server and waits until it succeeds.</td></tr>
+          <tr><td>L8</td><td><code>try {</code></td><td>Starts a <code>try / finally</code> block guaranteeing cleanup even if a database operation throws an error.</td></tr>
+          <tr><td>L9</td><td><code>const db = client.db('bookstore');</code></td><td>Selects the <code>bookstore</code> database handle (no network round trip yet; created automatically on first write).</td></tr>
+          <tr><td>L10</td><td><code>const books = db.collection('books');</code></td><td>Selects the <code>books</code> collection handle inside <code>bookstore</code>.</td></tr>
+          <tr><td>L12</td><td><code>// ... CRUD happens here (next examples) ...</code></td><td>Placeholder where <code>insertOne</code>, <code>find</code>, <code>updateOne</code>, and <code>deleteOne</code> run.</td></tr>
+          <tr><td>L13–L15</td><td><code>} finally { await client.close(); }</code></td><td>Always closes the database connection when finished — whether CRUD succeeded or threw — so Node can exit cleanly.</td></tr>
+          <tr><td>L16</td><td><code>}</code></td><td>Closes <code>main()</code>.</td></tr>
+          <tr><td>L18</td><td><code>main().catch(console.error);</code></td><td>Invokes <code>main()</code> and catches any rejected Promise by logging the error to the console.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'mongodb'</code></td><td>Arg to require()</td><td>Official MongoDB Node.js driver package installed via <code>npm install mongodb</code>.</td></tr>
+          <tr><td><code>'mongodb://localhost:27017'</code></td><td>Arg to new MongoClient()</td><td>Connection string URI: protocol (<code>mongodb://</code>), host (<code>localhost</code>), and default MongoDB port (<code>27017</code>).</td></tr>
+          <tr><td><code>'bookstore'</code></td><td>Arg to client.db()</td><td>Name of the database to use on the MongoDB server.</td></tr>
+          <tr><td><code>'books'</code></td><td>Arg to db.collection()</td><td>Name of the collection of documents inside that database.</td></tr>
+          <tr><td><code>console.error</code></td><td>Callback arg to .catch()</td><td>Function reference invoked with any uncaught error from <code>main()</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk3-note">The address <code>mongodb://localhost:27017</code> is a MongoDB server running on your own machine (27017 is MongoDB's usual port). In a deployed app the address — and any password — comes from configuration, never typed into the code; Section 3.6 shows how.</p>
 
     <h3>Create: <code>insertOne</code></h3>
@@ -586,8 +840,30 @@ Lines: 2</div>
         title: 'The Hobbit',
         author: 'J.R.R. Tolkien'
       });
-      console.log('Inserted a document.');
+      console.log('Inserted id:', result.insertedId);
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>insertOne</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const result = await books.insertOne({</code></td><td>Sends a single new document to MongoDB, waits for confirmation, and stores the driver's write report in <code>result</code>.</td></tr>
+          <tr><td>L2–L3</td><td><code>title: 'The Hobbit', / author: 'J.R.R. Tolkien'</code></td><td>Fields of the new document (omitting <code>_id</code> lets MongoDB generate a unique <code>ObjectId</code> automatically).</td></tr>
+          <tr><td>L4</td><td><code>});</code></td><td>Closes the document object and finishes the <code>insertOne()</code> call.</td></tr>
+          <tr><td>L5</td><td><code>console.log('Inserted id:', result.insertedId);</code></td><td>Prints the server-generated <code>ObjectId</code> returned on <code>result.insertedId</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & return field</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ title, author }</code></td><td>Arg to books.insertOne()</td><td>Plain JavaScript object to store as a new document in the <code>books</code> collection.</td></tr>
+          <tr><td><code>result.acknowledged</code></td><td>Return property (boolean)</td><td><code>true</code> when MongoDB confirmed the write.</td></tr>
+          <tr><td><code>result.insertedId</code></td><td>Return property (ObjectId)</td><td>The unique <code>_id</code> MongoDB generated and attached to the saved document.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>What comes back (the <code>insertedId</code> is generated fresh on every run — yours will differ):</p>
     <div class="output">{ acknowledged: true, insertedId: new ObjectId("6a05f1c2b8d4e5f60718293a") }</div>
     <p>What comes back is a small report object from the driver. In prose: the driver reports <code>acknowledged: true</code> — the server confirmed the write — and hands back the new document's generated <code>id</code> in <code>result.insertedId</code>. That ID was added to your document as its <code>_id</code>; MongoDB generates one automatically whenever you do not supply it. <code>insertMany</code> does the same job for an array of documents at once.</p>
@@ -605,6 +881,28 @@ Lines: 2</div>
       // Just the first match (or null if there is none):
       const one = await books.findOne({ title: 'Dune' });
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>find</code> &amp; <code>findOne</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L2</td><td><code>// Every document... / const all = await books.find().toArray();</code></td><td>Calls <code>find()</code> with no filter (matches every document), then <code>.toArray()</code> drains the cursor into an array of all book documents.</td></tr>
+          <tr><td>L4–L5</td><td><code>// Every document matching... / const byAusten = await books.find({ author: 'Jane Austen' }).toArray();</code></td><td>Filters for documents whose <code>author</code> equals <code>'Jane Austen'</code> and collects all matches into an array.</td></tr>
+          <tr><td>L7–L8</td><td><code>// Just the first match... / const one = await books.findOne({ title: 'Dune' });</code></td><td>Returns the first document whose <code>title</code> is <code>'Dune'</code>, or <code>null</code> if none exists (no <code>.toArray()</code> needed).</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>(no arg) / {}</code></td><td>Filter arg to books.find()</td><td>An omitted or empty filter matches every document in the collection.</td></tr>
+          <tr><td><code>{ author: 'Jane Austen' }</code></td><td>Filter arg to books.find()</td><td>Query object specifying exact field values a document must match to be returned.</td></tr>
+          <tr><td><code>.toArray()</code></td><td>Cursor method</td><td>Converts the streaming MongoDB cursor returned by <code>find()</code> into a standard JavaScript array Promise.</td></tr>
+          <tr><td><code>{ title: 'Dune' }</code></td><td>Filter arg to books.findOne()</td><td>Query object selecting a single matching document (resolves directly to the document or <code>null</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>With the three course books stored, <code>find().toArray()</code> hands your code an array of the documents themselves:</p>
 
@@ -627,6 +925,28 @@ Lines: 2</div>
         { $set: { title: 'Dune (revised)' } }     // what to change
       );
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>updateOne</code> with <code>$set</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>await books.updateOne(</code></td><td>Starts an update on the first document matching the filter.</td></tr>
+          <tr><td>L2</td><td><code>{ title: 'Dune' }, // which document</code></td><td>1st argument (filter): selects the document whose <code>title</code> is currently <code>'Dune'</code>.</td></tr>
+          <tr><td>L3</td><td><code>{ $set: { title: 'Dune (revised)' } } // what to change</code></td><td>2nd argument (update operator): uses <code>$set</code> to change only <code>title</code> while preserving <code>author</code>, <code>_id</code>, and any other fields.</td></tr>
+          <tr><td>L4</td><td><code>);</code></td><td>Closes the <code>updateOne()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & operator</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ title: 'Dune' }</code></td><td>1st arg (filter)</td><td>Query identifying which document to modify (updates only the first match).</td></tr>
+          <tr><td><code>{ $set: { ... } }</code></td><td>2nd arg (update document)</td><td>MongoDB update operator object; <code>$set</code> updates only the listed fields without erasing unlisted fields.</td></tr>
+          <tr><td><code>matchedCount / modifiedCount</code></td><td>Return report fields</td><td>Driver report counts telling you whether a document matched the filter and whether its value actually changed.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>What comes back:</p>
     <div class="output">{ acknowledged: true, matchedCount: 1, modifiedCount: 1, upsertedCount: 0, upsertedId: null }</div>
     <p>That is the same edit your Week 2 API made with <code>PUT /api/books/1</code> — the revised title, the author untouched. The driver's report tells you how many documents matched and how many were actually modified, so your code can check that the update found something. (<code>updateMany</code> applies the same change to every match.)</p>
@@ -636,6 +956,24 @@ Lines: 2</div>
     <script type="text/plain" class="code" data-lang="js" data-title="DELETE — deleteOne">
       await books.deleteOne({ title: 'Emma' });
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>deleteOne</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>await books.deleteOne({ title: 'Emma' });</code></td><td>Finds the first document whose <code>title</code> equals <code>'Emma'</code> and permanently deletes it from the <code>books</code> collection.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & return field</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ title: 'Emma' }</code></td><td>Filter arg to books.deleteOne()</td><td>Query specifying which document to remove (deletes at most one match; an empty <code>{}</code> would delete an arbitrary first document!).</td></tr>
+          <tr><td><code>deletedCount</code></td><td>Return report field</td><td><code>1</code> if a document was removed, <code>0</code> if nothing matched the filter.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>What comes back:</p>
     <div class="output">{ acknowledged: true, deletedCount: 1 }</div>
     <p>One query, one document gone. The report's <code>deletedCount</code> tells you whether anything was actually deleted — <code>0</code> means your query matched nothing, which usually means a typo worth knowing about. <code>deleteMany</code> removes every match, and deserves a careful look at the query before you run it.</p>
@@ -687,6 +1025,33 @@ Lines: 2</div>
         }
       });
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>GET /api/books</code> route with MongoDB</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const { ObjectId } = require('mongodb');</code></td><td>Imports <code>ObjectId</code> from <code>mongodb</code> (used in the single-book route below to convert string URL IDs).</td></tr>
+          <tr><td>L3</td><td><code>app.get('/api/books', async (req, res, next) =&gt; {</code></td><td>Registers an <code>async</code> route handler for <code>GET /api/books</code> (includes <code>next</code> so database errors can be forwarded).</td></tr>
+          <tr><td>L4</td><td><code>try {</code></td><td>Wraps the database call so any connection or query error is caught cleanly.</td></tr>
+          <tr><td>L5</td><td><code>const docs = await books.find().toArray();</code></td><td>Fetches every book document from MongoDB as an array.</td></tr>
+          <tr><td>L6</td><td><code>res.json(docs);</code></td><td>Sends the array back to the client as JSON with status <code>200 OK</code>.</td></tr>
+          <tr><td>L7–L9</td><td><code>} catch (err) { next(err); }</code></td><td>If MongoDB fails, passes the error to Express's 4-argument error middleware to log and answer <code>500</code>.</td></tr>
+          <tr><td>L10</td><td><code>});</code></td><td>Closes the route handler and <code>app.get()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>ObjectId</code></td><td>Imported class</td><td>MongoDB's 12-byte unique ID constructor, needed whenever querying by <code>_id</code> from a URL string.</td></tr>
+          <tr><td><code>'/api/books'</code></td><td>1st arg to app.get()</td><td>Collection endpoint URL.</td></tr>
+          <tr><td><code>req, res, next</code></td><td>Async handler parameters</td><td>Incoming Request, outgoing Response, and <code>next(err)</code> error-forwarding callback.</td></tr>
+          <tr><td><code>docs</code></td><td>Arg to res.json()</td><td>Array of book documents retrieved from MongoDB.</td></tr>
+          <tr><td><code>err</code></td><td>catch parameter & arg to next()</td><td>The thrown driver/network error handed to Express's error-handling middleware.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Reading one book adds a translation step. An id arrives in the URL as a <em>string</em> — every URL is text — but MongoDB stores <code>_id</code> values in its own type, <code>ObjectId</code>, so you convert the string with <code>new ObjectId(id)</code> before you search. That conversion sits in its own <code>try/catch</code> (code that tries a step and catches an error it throws, instead of crashing) because an invalid id string makes <code>new ObjectId(...)</code> throw — and a bad id is the visitor's mistake, not the database's:</p>
 
@@ -711,6 +1076,35 @@ Lines: 2</div>
         }
       });
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>GET /api/books/:id</code> (400 vs 404 vs 500)</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.get('/api/books/:id', async (req, res, next) =&gt; {</code></td><td>Registers an <code>async</code> route capturing the URL ID into <code>req.params.id</code>.</td></tr>
+          <tr><td>L2</td><td><code>let id;</code></td><td>Declares <code>id</code> outside the first <code>try</code> block so the second <code>try</code> block can read it.</td></tr>
+          <tr><td>L3–L4</td><td><code>try { id = new ObjectId(req.params.id); }</code></td><td>Attempts to convert the raw URL string into a MongoDB <code>ObjectId</code> (throws if the string is not a valid 24-character hex ID).</td></tr>
+          <tr><td>L5–L8</td><td><code>} catch { return res.status(400).json({ error: 'Invalid book id' }); }</code></td><td>Catches a malformed ID (uses optional catch binding without an error variable), replies <code>400 Bad Request</code>, and stops before touching MongoDB.</td></tr>
+          <tr><td>L9</td><td><code>try {</code></td><td>Starts a separate <code>try</code> block for the actual database lookup.</td></tr>
+          <tr><td>L10</td><td><code>const doc = await books.findOne({ _id: id });</code></td><td>Queries MongoDB for the exact document matching <code>_id</code> (resolves to the document or <code>null</code>).</td></tr>
+          <tr><td>L11–L14</td><td><code>if (!doc) { return res.status(404).json({ error: 'Book not found' }); }</code></td><td>Valid ID format, but no document exists with that ID — replies <code>404 Not Found</code> and exits early.</td></tr>
+          <tr><td>L15</td><td><code>res.json(doc);</code></td><td>Book found — sends the document as JSON with status <code>200 OK</code>.</td></tr>
+          <tr><td>L16–L18</td><td><code>} catch (err) { next(err); }</code></td><td>Any database outage or query error jumps to Express's error-handling middleware for a <code>500</code> reply.</td></tr>
+          <tr><td>L19</td><td><code>});</code></td><td>Closes the route handler.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/api/books/:id'</code></td><td>1st arg to app.get()</td><td>Item URL pattern; <code>:id</code> captures the requested book ID string into <code>req.params.id</code>.</td></tr>
+          <tr><td><code>req.params.id</code></td><td>Arg to new ObjectId()</td><td>Raw text ID from the URL; must be converted to an <code>ObjectId</code> instance because MongoDB's <code>_id</code> is not a plain string.</td></tr>
+          <tr><td><code>{ _id: id }</code></td><td>Filter arg to books.findOne()</td><td>Matches the document whose <code>_id</code> equals the converted <code>ObjectId</code>.</td></tr>
+          <tr><td><code>400 / 404 / next(err)</code></td><td>Three distinct error outcomes</td><td><code>400</code> = malformed client ID; <code>404</code> = well-formed ID not in DB; <code>next(err)</code> = server/DB failure (<code>500</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Notice that one route gives three different failure answers, because three different things went wrong. "Bad id" is <code>400</code> — the request itself was malformed. "Not found" is <code>404</code> — the request was fine, but no such book exists, which is why the handler checks for the <code>null</code> that <code>findOne</code> returns. "Database down" is <code>500</code> — your server failed — and the handler does not answer that one itself: passing the error on with <code>next(err)</code> hands it to the error-handling middleware from Week 2, which sends the 500. Keeping those three apart is what makes an API's answers mean something to whoever called it.</p>
 
@@ -735,33 +1129,120 @@ Lines: 2</div>
     <h3>SQL: the four statements are CRUD</h3>
     <p>Start with the schema. This statement creates the <code>books</code> table from Section 3.3, declaring every column and its type. <code>INT</code> is a whole number, <code>VARCHAR(200)</code> is text up to 200 characters, <code>NOT NULL</code> means "a value is required," and <code>AUTO_INCREMENT PRIMARY KEY</code> makes <code>id</code> the unique row identifier, filled in by the database with the next number each time:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="SQL — create the table">
+    <script type="text/plain" class="code" data-lang="sql" data-title="SQL — create the table">
       CREATE TABLE books (
         id INT AUTO_INCREMENT PRIMARY KEY,
         title VARCHAR(200) NOT NULL,
         author VARCHAR(120) NOT NULL
       );
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL <code>CREATE TABLE</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>CREATE TABLE books (</code></td><td>Starts defining a new relational table named <code>books</code>.</td></tr>
+          <tr><td>L2</td><td><code>id INT AUTO_INCREMENT PRIMARY KEY,</code></td><td>Declares an integer column <code>id</code> that MySQL numbers automatically (<code>1, 2, 3…</code>) and enforces as the table's unique primary key.</td></tr>
+          <tr><td>L3</td><td><code>title VARCHAR(200) NOT NULL,</code></td><td>Declares a variable-length text column up to 200 characters that cannot be left <code>NULL</code> (missing).</td></tr>
+          <tr><td>L4</td><td><code>author VARCHAR(120) NOT NULL</code></td><td>Declares a required text column up to 120 characters (no trailing comma before the closing parenthesis).</td></tr>
+          <tr><td>L5</td><td><code>);</code></td><td>Closes the column list and terminates the SQL statement with <code>;</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every SQL type & constraint</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>books</code></td><td>Table name</td><td>Identifier for the new table inside the active database.</td></tr>
+          <tr><td><code>INT</code></td><td>Column data type</td><td>Whole-number integer type.</td></tr>
+          <tr><td><code>AUTO_INCREMENT</code></td><td>Column modifier</td><td>Automatically assigns the next sequential integer whenever a row is inserted without specifying <code>id</code>.</td></tr>
+          <tr><td><code>PRIMARY KEY</code></td><td>Table constraint</td><td>Guarantees every row's <code>id</code> is unique and non-null, and indexes it for fast lookups.</td></tr>
+          <tr><td><code>VARCHAR(200) / VARCHAR(120)</code></td><td>Parameterized text types</td><td>Variable-length string columns; the number in parentheses sets the maximum allowed character length.</td></tr>
+          <tr><td><code>NOT NULL</code></td><td>Column constraint</td><td>Forces the database itself to reject any insert or update missing a value for that column.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>With the table in place, the four CRUD operations are four SQL verbs. <strong>Create</strong> is <code>INSERT</code> — name the columns, then the values that fill them:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="SQL — INSERT (Create)">
+    <script type="text/plain" class="code" data-lang="sql" data-title="SQL — INSERT (Create)">
       INSERT INTO books (title, author) VALUES ('Dune', 'Frank Herbert');
       INSERT INTO books (title, author) VALUES ('Emma', 'Jane Austen');
       INSERT INTO books (title, author) VALUES ('The Hobbit', 'J.R.R. Tolkien');
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL <code>INSERT</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>INSERT INTO books (title, author) VALUES ('Dune', 'Frank Herbert');</code></td><td>Inserts row 1 into <code>books</code> (MySQL auto-assigns <code>id = 1</code>).</td></tr>
+          <tr><td>L2</td><td><code>INSERT INTO books (title, author) VALUES ('Emma', 'Jane Austen');</code></td><td>Inserts row 2 (auto-assigns <code>id = 2</code>).</td></tr>
+          <tr><td>L3</td><td><code>INSERT INTO books (title, author) VALUES ('The Hobbit', 'J.R.R. Tolkien');</code></td><td>Inserts row 3 (auto-assigns <code>id = 3</code>).</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every clause & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>INTO books</code></td><td>Target table clause</td><td>Names the table receiving the new row.</td></tr>
+          <tr><td><code>(title, author)</code></td><td>Column list</td><td>Specifies which columns are being supplied (omitting <code>id</code> lets <code>AUTO_INCREMENT</code> fill it).</td></tr>
+          <tr><td><code>VALUES ('...', '...')</code></td><td>Value tuple</td><td>Single-quoted SQL string values matching the column list position for position (1st value → <code>title</code>, 2nd → <code>author</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Notice there is no <code>id</code> in those statements: <code>AUTO_INCREMENT</code> assigns 1, 2 and 3 itself. <strong>Read</strong> is <code>SELECT</code> — name the columns you want, the table to take them from, and optionally a <code>WHERE</code> clause, a condition that filters which rows come back:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="SQL — SELECT (Read)">
+    <script type="text/plain" class="code" data-lang="sql" data-title="SQL — SELECT (Read)">
       SELECT * FROM books;
       SELECT * FROM books WHERE id = 2;
       SELECT title, author FROM books WHERE author = 'Jane Austen';
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL <code>SELECT</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>SELECT * FROM books;</code></td><td>Returns every column (<code>*</code>) of every row in the <code>books</code> table.</td></tr>
+          <tr><td>L2</td><td><code>SELECT * FROM books WHERE id = 2;</code></td><td>Returns every column, filtered to only the row whose <code>id</code> equals <code>2</code>.</td></tr>
+          <tr><td>L3</td><td><code>SELECT title, author FROM books WHERE author = 'Jane Austen';</code></td><td>Returns only the <code>title</code> and <code>author</code> columns (omitting <code>id</code>) for rows written by Jane Austen.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every clause & symbol</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>* / title, author</code></td><td>Projection (column list)</td><td>Chooses which columns appear in the result; <code>*</code> is shorthand for all columns.</td></tr>
+          <tr><td><code>FROM books</code></td><td>Source table clause</td><td>Names which table to read rows from.</td></tr>
+          <tr><td><code>WHERE id = 2 / author = 'Jane Austen'</code></td><td>Filter condition</td><td>Tests each row and keeps only rows where the condition evaluates true (note single <code>=</code> for equality in SQL, not <code>===</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>The <code>*</code> means "every column." <strong>Update</strong> is <code>UPDATE</code> with a <code>SET</code> clause — and a <code>WHERE</code>, always a <code>WHERE</code>:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="SQL — UPDATE (Update)">
+    <script type="text/plain" class="code" data-lang="sql" data-title="SQL — UPDATE (Update)">
       UPDATE books SET title = 'Dune (revised)' WHERE id = 1;
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL <code>UPDATE</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>UPDATE books SET title = 'Dune (revised)' WHERE id = 1;</code></td><td>Finds the row in <code>books</code> with <code>id = 1</code> and changes only its <code>title</code> column, leaving <code>author</code> and all other rows untouched.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every clause</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>UPDATE books</code></td><td>Target table</td><td>Names the table whose rows will be modified.</td></tr>
+          <tr><td><code>SET title = 'Dune (revised)'</code></td><td>Assignment clause</td><td>Lists one or more <code>column = new_value</code> changes.</td></tr>
+          <tr><td><code>WHERE id = 1</code></td><td>Filter clause (critical!)</td><td>Restricts the update to row 1; omitting <code>WHERE</code> would overwrite every row in the table.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <aside class="callout warn">
       <strong>The most expensive typo in SQL</strong>
@@ -770,9 +1251,27 @@ Lines: 2</div>
 
     <p><strong>Delete</strong> is <code>DELETE</code> — the same shape, the same warning:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="SQL — DELETE (Delete)">
+    <script type="text/plain" class="code" data-lang="sql" data-title="SQL — DELETE (Delete)">
       DELETE FROM books WHERE id = 2;
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL <code>DELETE</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>DELETE FROM books WHERE id = 2;</code></td><td>Permanently removes the row in <code>books</code> whose <code>id</code> equals <code>2</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every clause</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>FROM books</code></td><td>Target table</td><td>Names the table to remove rows from.</td></tr>
+          <tr><td><code>WHERE id = 2</code></td><td>Filter clause (critical!)</td><td>Targets only row 2; omitting <code>WHERE</code> deletes every row in the table.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <h3>What the queries hand back</h3>
     <p>Run those statements in order — create, three inserts, then select — and the table holds the course's three books. After the update and delete, one row has a new title and one row is gone:</p>
@@ -782,9 +1281,11 @@ Lines: 2</div>
         <caption>Result of <code>SELECT * FROM books;</code> after the inserts (top) and after the update and delete (bottom). Verified: while this site was being finished, these exact statements were run against a real MySQL-compatible server (MariaDB 10.11) through the mysql2 driver, and the rows matched this table exactly.</caption>
         <thead><tr><th scope="col">id</th><th scope="col">title</th><th scope="col">author</th></tr></thead>
         <tbody>
+          <tr class="wk3-split"><th colspan="3" scope="colgroup">After the three <code>INSERT</code> statements</th></tr>
           <tr><td>1</td><td>Dune</td><td>Frank Herbert</td></tr>
           <tr><td>2</td><td>Emma</td><td>Jane Austen</td></tr>
           <tr><td>3</td><td>The Hobbit</td><td>J.R.R. Tolkien</td></tr>
+          <tr class="wk3-split"><th colspan="3" scope="colgroup">After <code>UPDATE</code> (id 1) and <code>DELETE</code> (id 2)</th></tr>
           <tr><td>1</td><td>Dune (revised)</td><td>Frank Herbert</td></tr>
           <tr><td>3</td><td>The Hobbit</td><td>J.R.R. Tolkien</td></tr>
         </tbody>
@@ -816,36 +1317,72 @@ Lines: 2</div>
           database: 'bookstore'
         });
 
-        // CREATE — the values ride separately, matched to the ? marks.
-        const [created] = await db.execute(
-          'INSERT INTO books (title, author) VALUES (?, ?)',
-          ['The Hobbit', 'J.R.R. Tolkien']
-        );
-        console.log('New book id:', created.insertId);
+        try {
+          // CREATE — the values ride separately, matched to the ? marks.
+          const [created] = await db.execute(
+            'INSERT INTO books (title, author) VALUES (?, ?)',
+            ['The Hobbit', 'J.R.R. Tolkien']
+          );
+          console.log('New book id:', created.insertId);
 
-        // READ — every row, then one row by id.
-        const [all] = await db.execute('SELECT * FROM books');
-        console.log(all);
-        const [rows] = await db.execute(
-          'SELECT * FROM books WHERE id = ?',
-          [2]
-        );
-        console.log(rows[0]); // the single matching row
+          // READ — every row, then one row by id.
+          const [all] = await db.execute('SELECT * FROM books');
+          console.log(all);
+          const [rows] = await db.execute(
+            'SELECT * FROM books WHERE id = ?',
+            [2]
+          );
+          console.log(rows[0]); // the single matching row
 
-        // UPDATE — change the title of book 1.
-        await db.execute(
-          'UPDATE books SET title = ? WHERE id = ?',
-          ['Dune (revised)', 1]
-        );
+          // UPDATE — change the title of book 1.
+          await db.execute(
+            'UPDATE books SET title = ? WHERE id = ?',
+            ['Dune (revised)', 1]
+          );
 
-        // DELETE — remove book 2.
-        await db.execute('DELETE FROM books WHERE id = ?', [2]);
-
-        await db.end();
+          // DELETE — remove book 2.
+          await db.execute('DELETE FROM books WHERE id = ?', [2]);
+        } finally {
+          await db.end(); // always close the connection, even if a query throws
+        }
       }
 
       main().catch(console.error);
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>mysql2/promise</code> full CRUD script</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const mysql = require('mysql2/promise');</code></td><td>Loads the Promise-enabled entrypoint of <code>mysql2</code> so every database call works with <code>async/await</code>.</td></tr>
+          <tr><td>L3</td><td><code>async function main() {</code></td><td>Declares the async entrypoint function.</td></tr>
+          <tr><td>L4–L9</td><td><code>const db = await mysql.createConnection({ host, user, password, database });</code></td><td>Opens an authenticated TCP connection to the local MySQL server and selects the <code>bookstore</code> database.</td></tr>
+          <tr><td>L11</td><td><code>try {</code></td><td>Wraps all queries in <code>try / finally</code> so the connection always closes cleanly.</td></tr>
+          <tr><td>L12–L16</td><td><code>const [created] = await db.execute('INSERT INTO books (title, author) VALUES (?, ?)', ['The Hobbit', 'J.R.R. Tolkien']);</code></td><td><strong>Create:</strong> sends a parameterized <code>INSERT</code>; array destructuring <code>[created]</code> grabs the write-report object (1st element of <code>[result, fields]</code>).</td></tr>
+          <tr><td>L17</td><td><code>console.log('New book id:', created.insertId);</code></td><td>Logs the <code>AUTO_INCREMENT</code> primary key assigned by MySQL.</td></tr>
+          <tr><td>L19–L21</td><td><code>const [all] = await db.execute('SELECT * FROM books'); / console.log(all);</code></td><td><strong>Read (all):</strong> fetches every row as an array of plain JS objects and prints it.</td></tr>
+          <tr><td>L22–L26</td><td><code>const [rows] = await db.execute('SELECT * FROM books WHERE id = ?', [2]); / console.log(rows[0]);</code></td><td><strong>Read (one):</strong> queries for book <code>2</code> via a <code>?</code> placeholder; <code>rows[0]</code> pulls the single matching object out of the 1-element array (or <code>undefined</code> if missing).</td></tr>
+          <tr><td>L28–L32</td><td><code>await db.execute('UPDATE books SET title = ? WHERE id = ?', ['Dune (revised)', 1]);</code></td><td><strong>Update:</strong> binds <code>'Dune (revised)'</code> to the 1st <code>?</code> and <code>1</code> to the 2nd <code>?</code> in strict left-to-right order.</td></tr>
+          <tr><td>L34–L35</td><td><code>await db.execute('DELETE FROM books WHERE id = ?', [2]);</code></td><td><strong>Delete:</strong> removes row 2 using a parameterized placeholder.</td></tr>
+          <tr><td>L36–L38</td><td><code>} finally { await db.end(); }</code></td><td>Always closes the MySQL connection gracefully — even if a query throws — so Node exits cleanly.</td></tr>
+          <tr><td>L39</td><td><code>}</code></td><td>Closes <code>main()</code>.</td></tr>
+          <tr><td>L41</td><td><code>main().catch(console.error);</code></td><td>Runs <code>main()</code> and logs any rejected Promise.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter, option & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'mysql2/promise'</code></td><td>Arg to require()</td><td>Sub-path import providing Promise/<code>await</code> wrappers around <code>mysql2</code> (plain <code>require('mysql2')</code> uses callbacks).</td></tr>
+          <tr><td><code>host / user / password / database</code></td><td>Options to createConnection()</td><td>Server hostname (<code>'localhost'</code>), DB username (<code>'root'</code>), secret read from <code>process.env.DB_PASSWORD</code>, and target schema name (<code>'bookstore'</code>).</td></tr>
+          <tr><td><code>1st arg to db.execute()</code></td><td>SQL template string</td><td>SQL statement containing <code>?</code> placeholders wherever a dynamic value belongs.</td></tr>
+          <tr><td><code>2nd arg to db.execute()</code></td><td>Parameter values array</td><td>Values matched to <code>?</code> placeholders in exact left-to-right order (sent separately from the SQL text, stopping SQL injection and auto-escaping quotes).</td></tr>
+          <tr><td><code>[created] / [all] / [rows]</code></td><td>Array destructuring</td><td><code>db.execute()</code> resolves to <code>[rowsOrReport, columnMetadata]</code>; destructuring keeps only the 1st element you need.</td></tr>
+          <tr><td><code>created.insertId</code></td><td>Write report property</td><td>The newly generated <code>AUTO_INCREMENT</code> ID for an <code>INSERT</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Notice the pattern in lines like <code>const [rows] = await db.execute(...)</code>: mysql2 hands back a pair, <code>[rows, fields]</code> — the rows you asked for, plus a description of the columns (the <em>fields</em>) — and the destructuring keeps only the first item, the rows. And in a real Express server, that connection — or better, a <strong>connection pool</strong>, a small set of reusable connections the driver manages for you — is created once, when the server starts, and shared by every request; you never open a new connection per request, because opening one is slow work that only needs doing once.</p>
 
@@ -895,7 +1432,7 @@ Lines: 2</div>
     <script type="text/plain" class="code" data-lang="js" data-title="validateBook — checking a book before it is stored">
       function validateBook(book) {
         const errors = [];
-        if (!book || typeof book !== 'object') return ['Send a book object.'];
+        if (!book || typeof book !== 'object' || Array.isArray(book)) return ['Send a book object.'];
 
         if (typeof book.title !== 'string' || book.title.trim() === '') {
           errors.push('Title is required.');
@@ -912,6 +1449,34 @@ Lines: 2</div>
         return errors; // empty array = the book is fine
       }
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>validateBook(book)</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>function validateBook(book) {</code></td><td>Declares a pure validation function accepting one incoming <code>book</code> value (typically <code>req.body</code>).</td></tr>
+          <tr><td>L2</td><td><code>const errors = [];</code></td><td>Initializes an empty list to collect <em>every</em> validation problem in one pass.</td></tr>
+          <tr><td>L3</td><td><code>if (!book || typeof book !== 'object' || Array.isArray(book)) return ['Send a book object.'];</code></td><td>Guard clause rejecting <code>null</code>, <code>undefined</code>, primitives, and JSON arrays (since <code>typeof [] === 'object'</code> in JS!) before accessing properties.</td></tr>
+          <tr><td>L5</td><td><code>if (typeof book.title !== 'string' || book.title.trim() === '') {</code></td><td>Checks type first (avoiding a crash if <code>title</code> is a number like <code>42</code>), then rejects empty or spaces-only strings.</td></tr>
+          <tr><td>L6</td><td><code>errors.push('Title is required.');</code></td><td>Records a clear human-readable message when title is missing or non-string.</td></tr>
+          <tr><td>L7–L9</td><td><code>} else if (book.title.trim().length &gt; 100) { errors.push('Title must be 100 characters or fewer.'); }</code></td><td>Enforces the max length after trimming (tighter than the DB's <code>VARCHAR(200)</code> limit).</td></tr>
+          <tr><td>L11–L15</td><td><code>if (typeof book.author !== 'string' || ...) { ... } else if (... &gt; 60) { ... }</code></td><td>Runs the exact same presence, type, blank-text, and 60-character max-length checks on <code>book.author</code>.</td></tr>
+          <tr><td>L17</td><td><code>return errors;</code></td><td>Returns the array of error messages — <code>errors.length === 0</code> means the book is valid; non-empty triggers HTTP <code>400</code>.</td></tr>
+          <tr><td>L18</td><td><code>}</code></td><td>Closes <code>validateBook</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>book</code></td><td>Parameter of validateBook()</td><td>Untrusted input from the client (e.g. <code>req.body</code>) — could be an object, array, string, <code>null</code>, or <code>undefined</code>.</td></tr>
+          <tr><td><code>Array.isArray(book)</code></td><td>Type guard call</td><td>Catches JSON arrays (<code>[]</code>), which pass <code>typeof book === 'object'</code> in JavaScript.</td></tr>
+          <tr><td><code>100 / 60</code></td><td>Length thresholds</td><td>Maximum trimmed character counts permitted for <code>title</code> and <code>author</code>.</td></tr>
+          <tr><td><code>errors</code></td><td>Return value (string[])</td><td>Empty array when valid, or 1+ human-readable messages to send back in a <code>400 Bad Request</code> JSON body.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Three habits in that code are worth stealing. It checks the <em>type</em> first (<code>typeof ... !== 'string'</code>), because a title sent as the number <code>42</code> has no <code>.trim()</code> to call. It trims before judging emptiness, so a title of three spaces counts as missing. And it collects <em>every</em> problem instead of stopping at the first, so the visitor fixes everything in one trip. In a route, you would use it like this: if the list is not empty, answer <code>400</code> with the errors and store nothing.</p>
 
@@ -921,7 +1486,7 @@ Lines: 2</div>
     <div class="playground" data-title="Try it: validate a book" data-preview="false" data-height="340">
       <textarea data-lang="js">function validateBook(book) {
   const errors = [];
-  if (!book || typeof book !== 'object') return ['Send a book object.'];
+  if (!book || typeof book !== 'object' || Array.isArray(book)) return ['Send a book object.'];
 
   if (typeof book.title !== 'string' || book.title.trim() === '') {
     errors.push('Title is required.');
@@ -952,6 +1517,27 @@ console.log('Wrong type:', validateBook({ title: 42, author: 'J.R.R. Tolkien' })
       ]
       </script>
     </div>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>validateBook</code> playground test calls (L20–L23)</summary>
+      <h4>Every test line (L1–L18 match the breakdown above)</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L20</td><td><code>console.log('Good book:', validateBook({ title: 'Dune', author: 'Frank Herbert' }));</code></td><td>Happy path: both fields are non-empty strings within limits, so it logs an empty array <code>[]</code>.</td></tr>
+          <tr><td>L21</td><td><code>console.log('Missing title:', validateBook({ author: 'Jane Austen' }));</code></td><td>Omits <code>title</code> (<code>undefined</code>): logs <code>['Title is required.']</code>.</td></tr>
+          <tr><td>L22</td><td><code>console.log('Blank author:', validateBook({ title: 'Emma', author: '   ' }));</code></td><td>Passes spaces-only author: <code>.trim() === ''</code> catches it and logs <code>['Author is required.']</code>.</td></tr>
+          <tr><td>L23</td><td><code>console.log('Wrong type:', validateBook({ title: 42, author: 'J.R.R. Tolkien' }));</code></td><td>Passes number <code>42</code> as title: <code>typeof book.title !== 'string'</code> catches it safely without crashing on <code>42.trim()</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Arguments tested</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ title: 'Dune', author: 'Frank Herbert' }</code></td><td>Valid input</td><td>Returns <code>[]</code> (0 errors).</td></tr>
+          <tr><td><code>{ author: 'Jane Austen' } / { title: 'Emma', author: '   ' } / { title: 42, ... }</code></td><td>Invalid inputs</td><td>Demonstrate missing key, whitespace-only string, and wrong JSON type — all returning 1-element error arrays cleanly.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>What do good rules look like? They are specific to each field, and each one names a failure you have actually seen or can picture:</p>
 
@@ -1008,14 +1594,49 @@ console.log('Wrong type:', validateBook({ title: 42, author: 'J.R.R. Tolkien' })
       // A database password is configuration too:
       const dbPassword = process.env.DB_PASSWORD;
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: reading <code>process.env</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// Use the port the host provides, or 3000 on your own machine.</code></td><td>Comment explaining the environment-with-default pattern.</td></tr>
+          <tr><td>L2</td><td><code>const port = process.env.PORT || 3000;</code></td><td>Reads the <code>PORT</code> environment variable provided by your shell or hosting platform, falling back to <code>3000</code> locally when unset.</td></tr>
+          <tr><td>L3</td><td><code>app.listen(port, () =&gt; console.log('Listening on port ' + port));</code></td><td>Binds Express to whichever port was chosen and prints the actual port number.</td></tr>
+          <tr><td>L5</td><td><code>// A database password is configuration too:</code></td><td>Comment noting that credentials follow the exact same pattern.</td></tr>
+          <tr><td>L6</td><td><code>const dbPassword = process.env.DB_PASSWORD;</code></td><td>Reads the secret password from the environment with no hard-coded fallback (a missing secret should fail loudly rather than use a weak default).</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every property & argument</h4>
+      <div class="table-wrap"><table class="data-table wk3-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>process.env</code></td><td>Node global object</td><td>Dictionary of all environment variables passed to the Node process (values are always strings or <code>undefined</code>).</td></tr>
+          <tr><td><code>process.env.PORT / 3000</code></td><td>Fallback expression</td><td>Uses the host's assigned port in production, or <code>3000</code> during local development.</td></tr>
+          <tr><td><code>process.env.DB_PASSWORD</code></td><td>Secret env variable</td><td>Keeps credentials out of source files and Git history.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>While developing, you collect these in a <strong><code>.env</code> file</strong> — a plain text file in your project folder, one <code>NAME=value</code> per line, loaded when the app starts (commonly with the <code>dotenv</code> package: <code>npm install dotenv</code>, then <code>require('dotenv').config();</code> at the top of your entry file):</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title=".env — local development settings">
+    <script type="text/plain" class="code" data-lang="text" data-title=".env — local development settings">
       PORT=3000
       DB_PASSWORD=the-real-password-goes-here
       SESSION_SECRET=a-long-random-string
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>.env</code> file</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>PORT=3000</code></td><td>Sets <code>process.env.PORT</code> to the string <code>'3000'</code> when loaded by <code>dotenv</code> (no spaces around <code>=</code>).</td></tr>
+          <tr><td>L2</td><td><code>DB_PASSWORD=the-real-password-goes-here</code></td><td>Sets <code>process.env.DB_PASSWORD</code> for local MySQL/MongoDB authentication.</td></tr>
+          <tr><td>L3</td><td><code>SESSION_SECRET=a-long-random-string</code></td><td>Sets <code>process.env.SESSION_SECRET</code> for signing <code>express-session</code> cookies instead of hard-coding a secret in JS.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <aside class="callout warn">
       <strong>Secrets never go in code, and never in Git</strong>
@@ -1024,10 +1645,21 @@ console.log('Wrong type:', validateBook({ title: 42, author: 'J.R.R. Tolkien' })
     <p>A <code>.gitignore</code> file — a plain list of names Git should leave out of commits — keeps <code>node_modules</code> and <code>.env</code> out of Git: you commit a <code>.env.example</code> file with the variable names and placeholder values, never the real values.</p>
 
     <p><strong>Example — a project's <code>.gitignore</code>, complete:</strong></p>
-    <script type="text/plain" class="code" data-title=".gitignore — what stays out of Git">
+    <script type="text/plain" class="code" data-lang="text" data-title=".gitignore — what stays out of Git">
       node_modules/
       .env
     </script>
+    <details class="reveal wk3-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>.gitignore</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk3-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>node_modules/</code></td><td>Tells Git to ignore the entire installed dependencies folder (teammates recreate it with <code>npm install</code> from <code>package.json</code>).</td></tr>
+          <tr><td>L2</td><td><code>.env</code></td><td>Tells Git never to track or commit your local <code>.env</code> secrets file (commit a safe <code>.env.example</code> with placeholder values instead).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Two lines do the whole job: dependencies are never committed (they are rebuilt from <code>package.json</code>), and the real <code>.env</code> — with its real password and secret — never leaves your machine.</p>
 
     <div class="quiz" data-title="Check your understanding: validation, consistency, configuration">
@@ -1106,5 +1738,28 @@ console.log('Wrong type:', validateBook({ title: 42, author: 'J.R.R. Tolkien' })
     </div>
   </section>
 </main>
+<script>
+  WD1.ready(() => {
+    const btn = document.getElementById('wk3-toggle-all');
+    if (!btn) return;
+    const boxes = () => Array.from(document.querySelectorAll('details.wk3-breakdown'));
+    function sync() {
+      const all = boxes();
+      const allOpen = all.length > 0 && all.every((d) => d.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Collapse all code breakdowns' : 'Expand all code breakdowns';
+    }
+    btn.addEventListener('click', () => {
+      const all = boxes();
+      const openNext = !all.every((d) => d.open);
+      all.forEach((d) => { d.open = openNext; });
+      sync();
+    });
+    document.addEventListener('toggle', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('wk3-breakdown')) sync();
+    }, true);
+    sync();
+  });
+</script>
 </body>
 </html>

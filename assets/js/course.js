@@ -702,10 +702,36 @@
     return out;
   }
 
+  const SQL_KW = new Set(('SELECT FROM WHERE INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE DROP ALTER ADD ' +
+    'PRIMARY KEY FOREIGN REFERENCES AUTO_INCREMENT NOT NULL UNIQUE DEFAULT INT INTEGER VARCHAR TEXT BOOLEAN DATE DATETIME TIMESTAMP ' +
+    'AND OR IN IS AS BY ORDER GROUP HAVING LIMIT OFFSET JOIN LEFT RIGHT INNER OUTER ON COUNT SUM AVG MIN MAX DISTINCT').split(' '));
+  function hlSQL(src) {
+    let out = '', i = 0;
+    const n = src.length;
+    const at = (re) => { re.lastIndex = i; const m = re.exec(src); return m ? m[0] : null; };
+    const reWs = /\s+/y, reCom = /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/y;
+    const reStr = /'(?:''|[^'\n])*'?|"(?:""|[^"\n])*"?/y;
+    const reNum = /\b\d+(?:\.\d+)?\b/y, reId = /[A-Za-z_][\w$]*/y;
+    while (i < n) {
+      let t;
+      if ((t = at(reWs))) { out += esc(t); i += t.length; continue; }
+      if ((t = at(reCom))) { out += span('com', t); i += t.length; continue; }
+      if ((t = at(reStr))) { out += span('str', t); i += t.length; continue; }
+      if ((t = at(reNum))) { out += span('num', t); i += t.length; continue; }
+      if ((t = at(reId))) {
+        out += SQL_KW.has(t.toUpperCase()) ? span('kw', t) : esc(t);
+        i += t.length; continue;
+      }
+      out += span('punct', src[i]); i++;
+    }
+    return out;
+  }
+
   WD1.highlight = function (code, lang) {
     lang = (lang || 'html').toLowerCase();
     if (lang === 'css') return hlCSS(code);
     if (lang === 'js' || lang === 'javascript' || lang === 'json') return hlJS(code);
+    if (lang === 'sql') return hlSQL(code);
     if (lang === 'html' || lang === 'xml' || lang === 'svg') return hlHTML(code);
     return esc(code);
   };

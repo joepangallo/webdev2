@@ -99,7 +99,7 @@ Write raw code inside a text script. It is dedented, highlighted and gets a copy
 </script>
 ```
 
-`data-lang` is `html`, `css` or `js`. `data-title` overrides the label. A literal `</script>` inside the sample must be written `<\/script>`; it is displayed correctly.
+`data-lang` is `html`, `css`, `js`, `json`, `sql`, or `text`. `data-title` overrides the label. A literal `</script>` inside the sample must be written `<\/script>`; it is displayed correctly.
 
 ---
 
