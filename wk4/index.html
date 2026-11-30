@@ -25,6 +25,26 @@
     .c4-checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .c4-checklist li { margin: 0; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--surface); font-size: .93rem; }
     .c4-checklist li b { display: block; margin-bottom: 2px; }
+    .c4-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: .92rem; }
+    .c4-toolbar p { margin: 0; color: var(--ink-2); }
+    .c4-breakdown { border-left: 3px solid var(--mod); margin: -0.4em 0 1.35em; }
+    .c4-breakdown > summary { font-size: .92rem; }
+    .c4-breakdown h4 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
+    .c4-breakdown h4:first-of-type { margin-top: 2px; }
+    .c4-lines td:first-child { width: 3.6rem; white-space: nowrap; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-3); }
+    .c4-lines td:nth-child(2) { width: 38%; }
+    .c4-lines td:nth-child(2) code, .c4-params td:first-child code { white-space: pre-wrap; word-break: break-word; font-size: .81rem; }
+    .c4-params td:nth-child(2) { white-space: nowrap; font-size: .82rem; color: var(--ink-3); }
+    @media (max-width: 640px) {
+      .c4-lines thead, .c4-params thead { display: none; }
+      .c4-lines tbody, .c4-lines tr, .c4-lines td,
+      .c4-params tbody, .c4-params tr, .c4-params td { display: block; width: auto !important; }
+      .c4-lines tr, .c4-params tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+      .c4-lines tr:last-child, .c4-params tr:last-child { border-bottom: 0; }
+      .c4-lines td, .c4-params td { border: 0; padding: 2px 0; }
+      .c4-params td:nth-child(2) { white-space: normal; }
+    }
   </style>
 </head>
 <body data-module="wk4">
@@ -34,17 +54,22 @@
     <p class="lede">Your app can store data and answer requests. This week it learns to ask two harder questions — who are you, and what are you allowed to do — and to keep asking them on every single request.</p>
   </header>
 
-<aside class="callout listen">
-  <strong>Listen: the Week 4 audio companion</strong>
-  <p>This episode explains how apps know who you are and what you are allowed to do: hashed passwords, sessions, tokens, and roles — plus the security habits that keep it all safe.</p>
-  <audio controls preload="metadata" src="../audio/wk4.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk4-transcript.txt">Read the episode transcript</a> (text file).</p>
-</aside>
+  <aside class="callout listen">
+    <strong>Listen: the Week 4 audio companion</strong>
+    <p>This episode explains how apps know who you are and what you are allowed to do: hashed passwords, sessions, tokens, and roles — plus the security habits that keep it all safe.</p>
+    <audio controls preload="metadata" src="../audio/wk4.mp3"></audio>
+    <p class="small"><a href="../audio/wk4-transcript.txt">Read the episode transcript</a> (text file).</p>
+  </aside>
 
-<aside class="callout tip">
-  <strong>Stuck on setup or an error?</strong>
-  <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
-</aside>
+  <aside class="callout tip">
+    <strong>Stuck on setup or an error?</strong>
+    <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
+  </aside>
+
+  <div class="c4-toolbar">
+    <p><strong>Every code sample on this page includes a line-by-line &amp; parameter breakdown</strong> right beneath it.</p>
+    <button type="button" class="btn small ghost" id="c4-toggle-all" aria-expanded="false">Expand all code breakdowns</button>
+  </div>
 
 
   <!-- ===================================================== 4.1 -->
@@ -129,6 +154,45 @@
       console.log('Right password accepted:', checkPassword('correct horse battery staple', stored));
       console.log('Wrong password accepted:', checkPassword('hunter2', stored));
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>hash-demo.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const crypto = require('crypto');</code></td><td>Loads Node's built-in <code>crypto</code> core module for cryptographically strong randomness, key derivation, and constant-time comparison.</td></tr>
+          <tr><td>L3</td><td><code>function hashPassword(password) {</code></td><td>Defines a helper that turns a plain-text password into a storable <code>salt:hash</code> string.</td></tr>
+          <tr><td>L4</td><td><code>const salt = crypto.randomBytes(16).toString('hex');</code></td><td>Generates 16 cryptographically random bytes and encodes them as a 32-character hex string — unique for every user and password.</td></tr>
+          <tr><td>L5</td><td><code>const hash = crypto.scryptSync(password, salt, 64).toString('hex');</code></td><td>Runs the intentionally slow, memory-hard <code>scrypt</code> algorithm to derive a 64-byte key from <code>password</code> and <code>salt</code>, formatted as 128 hex characters.</td></tr>
+          <tr><td>L6</td><td><code>return salt + ':' + hash;</code></td><td>Joins the 32-char salt, a colon separator, and the 128-char hash into one 161-character string ready for the database.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes <code>hashPassword</code>.</td></tr>
+          <tr><td>L9</td><td><code>function checkPassword(password, stored) {</code></td><td>Defines a login verifier comparing a candidate password against a stored <code>salt:hash</code> value.</td></tr>
+          <tr><td>L10</td><td><code>const [salt, hash] = stored.split(':');</code></td><td>Splits the stored string on <code>':'</code> into the original <code>salt</code> and expected <code>hash</code>.</td></tr>
+          <tr><td>L11</td><td><code>const test = crypto.scryptSync(password, salt, 64).toString('hex');</code></td><td>Re-runs <code>scryptSync</code> on the login attempt using the exact same salt and key length (64 bytes).</td></tr>
+          <tr><td>L12</td><td><code>return crypto.timingSafeEqual(Buffer.from(hash, 'hex'), Buffer.from(test, 'hex'));</code></td><td>Compares both raw byte buffers in constant time so an attacker cannot infer matching prefix bytes from timing differences.</td></tr>
+          <tr><td>L13</td><td><code>}</code></td><td>Closes <code>checkPassword</code>.</td></tr>
+          <tr><td>L15</td><td><code>const stored = hashPassword('correct horse battery staple');</code></td><td>Hashes a sample passphrase to simulate creating an account.</td></tr>
+          <tr><td>L16</td><td><code>console.log('Stored value looks like:', stored.slice(0, 20) + '... (' + stored.length + ' chars total)');</code></td><td>Prints a preview of the first 20 characters plus the total length (<code>161</code>).</td></tr>
+          <tr><td>L17</td><td><code>console.log('Right password accepted:', checkPassword('correct horse battery staple', stored));</code></td><td>Verifies the matching password — prints <code>true</code>.</td></tr>
+          <tr><td>L18</td><td><code>console.log('Wrong password accepted:', checkPassword('hunter2', stored));</code></td><td>Verifies a wrong password — prints <code>false</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'crypto'</code></td><td>Arg to require()</td><td>Node's built-in cryptography module (no npm install required).</td></tr>
+          <tr><td><code>password</code></td><td>Param of hashPassword / checkPassword</td><td>Plain-text password string typed by the user (never persisted directly).</td></tr>
+          <tr><td><code>stored</code></td><td>2nd param of checkPassword()</td><td>Previously saved <code>salt:hash</code> string loaded from the database.</td></tr>
+          <tr><td><code>16</code></td><td>Arg to crypto.randomBytes()</td><td>Number of random bytes to generate (16 bytes = 128 bits = 32 hex chars).</td></tr>
+          <tr><td><code>'hex'</code></td><td>Arg to .toString() / Buffer.from()</td><td>Hexadecimal encoding: 2 characters per byte (<code>0–9</code>, <code>a–f</code>).</td></tr>
+          <tr><td><code>password, salt, 64</code></td><td>Args to crypto.scryptSync()</td><td>Input password, per-user salt string, and derived key length in bytes (64 bytes = 128 hex chars).</td></tr>
+          <tr><td><code>':'</code></td><td>Arg to .split()</td><td>Delimiter separating the salt prefix from the derived hash.</td></tr>
+          <tr><td><code>Buffer.from(hash, 'hex'), Buffer.from(test, 'hex')</code></td><td>Args to crypto.timingSafeEqual()</td><td>Two equal-length byte <code>Buffer</code>s compared byte-by-byte without short-circuiting early.</td></tr>
+          <tr><td><code>0, 20</code></td><td>Args to stored.slice()</td><td>Start and end character indexes for the short console preview.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Captured run (Node v26.13.1). The stored value is <code>salt:hash</code> — a 32-character salt, a colon, and a 128-character hash, <strong>161 characters total</strong>. The salt is random on every run, so the first characters of your stored value will differ from this capture; the booleans are the stable lesson.</p>
     <div class="output">Stored value looks like: 2140a7ec9afe7c7e98e9... (161 chars total)
 Right password accepted: true
@@ -144,6 +208,28 @@ Wrong password accepted: false</div>
       console.log('User 2 stored:', second);
       console.log('Same stored value?', first === second);
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: salted hashing uniqueness test</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const first = hashPassword('hunter2');   // user 1 chooses hunter2</code></td><td>Hashes <code>'hunter2'</code> with a freshly generated random 16-byte salt for user 1.</td></tr>
+          <tr><td>L2</td><td><code>const second = hashPassword('hunter2');  // user 2 chooses hunter2 too</code></td><td>Hashes the exact same password again — a brand-new random salt produces a totally different output.</td></tr>
+          <tr><td>L3</td><td><code>console.log('User 1 stored:', first);</code></td><td>Prints user 1's full <code>salt:hash</code> value.</td></tr>
+          <tr><td>L4</td><td><code>console.log('User 2 stored:', second);</code></td><td>Prints user 2's completely different <code>salt:hash</code> value.</td></tr>
+          <tr><td>L5</td><td><code>console.log('Same stored value?', first === second);</code></td><td>Confirms strict equality is <code>false</code>, proving identical passwords do not leave matching database rows.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & expression</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'hunter2'</code></td><td>Arg to hashPassword()</td><td>Deliberately identical password string passed twice to demonstrate random per-user salts.</td></tr>
+          <tr><td><code>first === second</code></td><td>2nd arg to console.log()</td><td>Strict equality check returning <code>false</code> because each call generates its own unique salt.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Captured run (Node v26.13.1), using the <code>hashPassword</code> function from the demo above. The salts are random on every run, so your two stored values will differ from these — what matters is that they differ from <em>each other</em>, even though the password was identical.</p>
     <div class="output">User 1 stored: f72847f6d9d2fe39a027dcf5b3f02a6d:c421296713159a713240c076b32102f35c2620827503c8e2e52ed23001ed2236494f1c8998a7d7b9823f73369e4bbe1e41f157be611a7b1b33f9495097ba0075
 User 2 stored: e0150e59307f5d9f135f397c19907ba6:442a0e93518df4ab314b5d602690c1e4fc54884b30d85b114f3b40553d1d3ee2f2a61af06b9b5413490e24acee6410e3f742198ce7da5714950a38bd3f4e6e21
@@ -197,13 +283,13 @@ stored as : salt + ':' + hash, in a single column</div>
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Hashing and Passwords</strong>
-  <p>Under four minutes on a fingerprint, not a locked box — what really happens to a password.</p>
-  <audio controls preload="metadata" src="../audio/wk4-hashing.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk4-hashing-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Hashing and Passwords</strong>
+      <p>Under four minutes on a fingerprint, not a locked box — what really happens to a password.</p>
+      <audio controls preload="metadata" src="../audio/wk4-hashing.mp3"></audio>
+      <p class="small"><a href="../audio/wk4-hashing-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: authentication, authorization and hashing">
+    <div class="quiz" data-title="Check your understanding: authentication, authorization and hashing">
       <script type="application/json">
       [
         {"q": "A signed-in student opens the grade-entry page and the server replies 403 Forbidden. Which question did the server just answer?", "shuffle": true, "choices": ["Authentication — who are you?", "Authorization — what may you do?"], "answer": 1, "explain": "The student was already identified, so authentication had succeeded. Blocking one action for a known user is authorization."},
@@ -236,6 +322,35 @@ stored as : salt + ':' + hash, in a single column</div>
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>session-demo.js</code> recap</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express.</td></tr>
+          <tr><td>L2</td><td><code>const session = require('express-session');</code></td><td>Loads the <code>express-session</code> middleware package.</td></tr>
+          <tr><td>L3</td><td><code>const app = express();</code></td><td>Creates the Express application instance.</td></tr>
+          <tr><td>L5</td><td><code>app.use(session({ secret: 'dev-secret', resave: false, saveUninitialized: true }));</code></td><td>Mounts session middleware on every request, creating <code>req.session</code> and issuing a signed <code>connect.sid</code> cookie.</td></tr>
+          <tr><td>L7</td><td><code>app.get('/count', (req, res) =&gt; {</code></td><td>Registers a <code>GET /count</code> route.</td></tr>
+          <tr><td>L8</td><td><code>req.session.visits = (req.session.visits || 0) + 1;</code></td><td>Increments a visit counter stored in the server-side session record (initializing it from <code>0</code> on the first visit).</td></tr>
+          <tr><td>L9</td><td><code>res.send('Visit number ' + req.session.visits);</code></td><td>Sends back the visitor's updated count.</td></tr>
+          <tr><td>L10</td><td><code>});</code></td><td>Closes the route handler and <code>app.get()</code> call.</td></tr>
+          <tr><td>L12</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts the server on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>secret: 'dev-secret'</code></td><td>Option to session()</td><td>Signing key that protects the session-ID cookie from forgery (hard-coded only in this teaching demo; use <code>process.env.SESSION_SECRET</code> in real apps).</td></tr>
+          <tr><td><code>resave: false</code></td><td>Option to session()</td><td>Avoids rewriting unchanged session records back to the store on every request.</td></tr>
+          <tr><td><code>saveUninitialized: true</code></td><td>Option to session()</td><td>Saves a new empty session immediately for any visitor (login routes switch this to <code>false</code> so anonymous visitors do not create empty sessions).</td></tr>
+          <tr><td><code>'/count', req, res</code></td><td>Args to app.get() / handler</td><td>Route path plus Request (with <code>req.session</code> attached) and Response objects.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Captured run (Node v26.13.1, Express 5.3.0). The <code>-c</code> flag saves the session cookie into a jar file and <code>-b</code> sends it back — that is exactly what a browser does for you automatically.</p>
     <div class="output">$ curl -c jar.txt http://localhost:3000/count   (first visit, saves the session cookie)
 Visit number 1
@@ -286,12 +401,16 @@ Listening on port 3000</div>
       app.use(session({
         secret: process.env.SESSION_SECRET,
         resave: false,
-        saveUninitialized: false
+        saveUninitialized: false,
+        cookie: { httpOnly: true, sameSite: 'lax' }
       }));
 
       // POST /login — check the password, then start a named session
       app.post('/login', (req, res) => {
-        const { username, password } = req.body;
+        const { username, password } = req.body || {};
+        if (typeof username !== 'string' || typeof password !== 'string') {
+          return res.status(400).send('Username and password are required');
+        }
         const user = findUser(username);            // Week 3: look the user up in the database
         if (!user || !checkPassword(password, user.passwordHash)) {
           return res.status(401).send('Wrong username or password');
@@ -306,7 +425,8 @@ Listening on port 3000</div>
 
       // POST /logout — destroy the session on the server
       app.post('/logout', (req, res) => {
-        req.session.destroy(() => {
+        req.session.destroy((err) => {
+          if (err) return res.status(500).send('Logout failed');
           res.clearCookie('connect.sid');
           res.redirect('/');
         });
@@ -314,6 +434,64 @@ Listening on port 3000</div>
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: assembled login &amp; logout routes</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express.</td></tr>
+          <tr><td>L2</td><td><code>const session = require('express-session');</code></td><td>Loads <code>express-session</code> for server-side login sessions.</td></tr>
+          <tr><td>L4</td><td><code>const app = express();</code></td><td>Creates the Express app.</td></tr>
+          <tr><td>L5</td><td><code>app.use(express.urlencoded({ extended: false }));</code></td><td>Parses HTML login form bodies (<code>username=...&amp;password=...</code>) into <code>req.body</code>.</td></tr>
+          <tr><td>L7</td><td><code>app.use(session({</code></td><td>Registers the session middleware with production-safe options.</td></tr>
+          <tr><td>L8</td><td><code>secret: process.env.SESSION_SECRET,</code></td><td>Reads the cookie-signing secret from an environment variable instead of hard-coding it in source code.</td></tr>
+          <tr><td>L9</td><td><code>resave: false,</code></td><td>Skips re-saving unmodified sessions.</td></tr>
+          <tr><td>L10</td><td><code>saveUninitialized: false,</code></td><td>Only creates a session and sends a cookie after login actually writes data to <code>req.session</code>.</td></tr>
+          <tr><td>L11</td><td><code>cookie: { httpOnly: true, sameSite: 'lax' }</code></td><td>Hides the session cookie from browser JS (<code>httpOnly</code>) and restricts cross-site sending (<code>sameSite: 'lax'</code>); add <code>secure: true</code> behind HTTPS.</td></tr>
+          <tr><td>L12</td><td><code>}));</code></td><td>Closes the options object, <code>session()</code>, and <code>app.use()</code>.</td></tr>
+          <tr><td>L14</td><td><code>// POST /login — check the password, then start a named session</code></td><td>Comment introducing the login endpoint.</td></tr>
+          <tr><td>L15</td><td><code>app.post('/login', (req, res) =&gt; {</code></td><td>Handles credential submissions via <code>POST /login</code>.</td></tr>
+          <tr><td>L16</td><td><code>const { username, password } = req.body || {};</code></td><td>Safely destructures <code>username</code> and <code>password</code>, defaulting to <code>{}</code> if the body is missing.</td></tr>
+          <tr><td>L17</td><td><code>if (typeof username !== 'string' || typeof password !== 'string') {</code></td><td>Validates both fields are strings (blocks missing fields and object/NoSQL-injection payloads).</td></tr>
+          <tr><td>L18</td><td><code>return res.status(400).send('Username and password are required');</code></td><td>Rejects malformed requests early with <code>400 Bad Request</code>.</td></tr>
+          <tr><td>L19</td><td><code>}</code></td><td>Closes the input validation guard.</td></tr>
+          <tr><td>L20</td><td><code>const user = findUser(username);            // Week 3: look the user up in the database</code></td><td>Looks up the account record by username (represents your Week 3 parameterized database lookup).</td></tr>
+          <tr><td>L21</td><td><code>if (!user || !checkPassword(password, user.passwordHash)) {</code></td><td>Fails if no account exists OR if the password fails the salted scrypt comparison.</td></tr>
+          <tr><td>L22</td><td><code>return res.status(401).send('Wrong username or password');</code></td><td>Returns <code>401 Unauthorized</code> with one identical generic message so attackers cannot tell whether the username exists.</td></tr>
+          <tr><td>L23</td><td><code>}</code></td><td>Closes the credential check.</td></tr>
+          <tr><td>L24</td><td><code>req.session.regenerate((err) =&gt; {           // new session ID at login — always</code></td><td>Replaces any pre-login session ID with a brand-new random ID to prevent session-fixation attacks.</td></tr>
+          <tr><td>L25</td><td><code>if (err) return res.status(500).send('Login failed. Please try again.');</code></td><td>Handles rare session-store failures cleanly with <code>500</code>.</td></tr>
+          <tr><td>L26</td><td><code>req.session.userId = user.id;</code></td><td>Stores only the authenticated user's ID in the server-side session (never their password or hash).</td></tr>
+          <tr><td>L27</td><td><code>req.session.role = user.role;</code></td><td>Stores the user's authorization role for guard middleware in Section 4.4.</td></tr>
+          <tr><td>L28</td><td><code>res.redirect('/dashboard');</code></td><td>Sends a <code>302</code> redirect (along with the new <code>Set-Cookie</code> header) to the logged-in page.</td></tr>
+          <tr><td>L29</td><td><code>});</code></td><td>Closes the <code>regenerate</code> callback.</td></tr>
+          <tr><td>L30</td><td><code>});</code></td><td>Closes the <code>POST /login</code> handler.</td></tr>
+          <tr><td>L32</td><td><code>// POST /logout — destroy the session on the server</code></td><td>Comment introducing the logout endpoint.</td></tr>
+          <tr><td>L33</td><td><code>app.post('/logout', (req, res) =&gt; {</code></td><td>Handles logout via <code>POST</code> (never <code>GET</code>, so stray links or prefetches cannot log users out).</td></tr>
+          <tr><td>L34</td><td><code>req.session.destroy((err) =&gt; {</code></td><td>Deletes the server-side session record so the old session ID immediately stops working everywhere.</td></tr>
+          <tr><td>L35</td><td><code>if (err) return res.status(500).send('Logout failed');</code></td><td>Reports a <code>500</code> error if destroying the session fails.</td></tr>
+          <tr><td>L36</td><td><code>res.clearCookie('connect.sid');</code></td><td>Tells the browser to delete its session-ID cookie too.</td></tr>
+          <tr><td>L37</td><td><code>res.redirect('/');</code></td><td>Redirects the now-signed-out visitor back to the home page.</td></tr>
+          <tr><td>L38</td><td><code>});</code></td><td>Closes the <code>destroy</code> callback.</td></tr>
+          <tr><td>L39</td><td><code>});</code></td><td>Closes the <code>POST /logout</code> handler.</td></tr>
+          <tr><td>L41</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts the Express server on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>extended: false</code></td><td>Option to express.urlencoded()</td><td>Uses Node's simpler flat query parser, sufficient for plain <code>username</code>/<code>password</code> fields.</td></tr>
+          <tr><td><code>secret</code></td><td>Option to session()</td><td>Loaded from <code>process.env.SESSION_SECRET</code> to sign session cookies securely.</td></tr>
+          <tr><td><code>resave / saveUninitialized</code></td><td>Options to session()</td><td>Both <code>false</code>: saves store writes and avoids setting cookies before login.</td></tr>
+          <tr><td><code>cookie.httpOnly / cookie.sameSite</code></td><td>Cookie security options</td><td>Blocks JS access (<code>httpOnly: true</code>) and mitigates CSRF (<code>sameSite: 'lax'</code>).</td></tr>
+          <tr><td><code>err</code></td><td>Callback param of regenerate() / destroy()</td><td>Error object if the session store failed, or <code>null</code>/<code>undefined</code> on success.</td></tr>
+          <tr><td><code>'/dashboard' / '/'</code></td><td>Arg to res.redirect()</td><td>Destination URL path sent in the HTTP <code>Location</code> header.</td></tr>
+          <tr><td><code>'connect.sid'</code></td><td>Arg to res.clearCookie()</td><td>Default cookie name used by <code>express-session</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p><strong>Expected behavior</strong> (this assembled example was not captured as a single run — it combines the verified pieces above):</p>
     <ul>
       <li>A <code>POST</code> to <code>/login</code> with the right password redirects to <code>/dashboard</code> and sets a fresh session cookie.</li>
@@ -358,9 +536,43 @@ Listening on port 3000</div>
         secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
-        cookie: { maxAge: 60 * 60 * 1000 }   // one hour, in milliseconds
+        cookie: {
+          maxAge: 60 * 60 * 1000,   // one hour, in milliseconds
+          httpOnly: true,
+          sameSite: 'lax'
+        }
       }));
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: session cookie <code>maxAge</code> configuration</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.use(session({</code></td><td>Mounts <code>express-session</code> middleware with an explicit cookie lifetime.</td></tr>
+          <tr><td>L2</td><td><code>secret: process.env.SESSION_SECRET,</code></td><td>Reads the signing secret from the environment.</td></tr>
+          <tr><td>L3</td><td><code>resave: false,</code></td><td>Does not re-save unchanged sessions.</td></tr>
+          <tr><td>L4</td><td><code>saveUninitialized: false,</code></td><td>Does not create sessions for anonymous visitors.</td></tr>
+          <tr><td>L5</td><td><code>cookie: {</code></td><td>Opens the cookie attribute configuration object.</td></tr>
+          <tr><td>L6</td><td><code>maxAge: 60 * 60 * 1000,   // one hour, in milliseconds</code></td><td>Sets cookie and session expiry to 3,600,000 ms (1 hour); after that, the browser stops sending the cookie and the user must log in again.</td></tr>
+          <tr><td>L7</td><td><code>httpOnly: true,</code></td><td>Prevents client-side JavaScript from reading the session cookie.</td></tr>
+          <tr><td>L8</td><td><code>sameSite: 'lax'</code></td><td>Restricts cross-site sending to protect against CSRF.</td></tr>
+          <tr><td>L9</td><td><code>}</code></td><td>Closes the <code>cookie</code> options object.</td></tr>
+          <tr><td>L10</td><td><code>}));</code></td><td>Closes the <code>session()</code> options and <code>app.use()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every option & what it does</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>secret</code></td><td>Option (string)</td><td>Environment variable <code>process.env.SESSION_SECRET</code> used to sign the cookie.</td></tr>
+          <tr><td><code>resave / saveUninitialized</code></td><td>Options (boolean)</td><td>Both <code>false</code> to minimize session-store churn and avoid anonymous cookies.</td></tr>
+          <tr><td><code>cookie.maxAge</code></td><td>Option (number, ms)</td><td>Expiration duration in milliseconds — <code>60 * 60 * 1000</code> writes 1 hour cleanly without mental math.</td></tr>
+          <tr><td><code>cookie.httpOnly</code></td><td>Option (boolean)</td><td>Keeps the session ID out of <code>document.cookie</code>.</td></tr>
+          <tr><td><code>cookie.sameSite</code></td><td>Option ('lax' | 'strict' | 'none')</td><td>Controls when browsers attach the cookie on cross-site navigations/requests.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <div class="table-wrap">
       <table class="data-table">
         <thead><tr><th scope="col">Ending</th><th scope="col">What happens</th><th scope="col">When</th></tr></thead>
@@ -443,6 +655,41 @@ Listening on port 3000</div>
         console.log('Wrong secret rejected:', err.message);
       }
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>jwt-demo.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const jwt = require('jsonwebtoken');</code></td><td>Loads the <code>jsonwebtoken</code> npm package for creating and verifying JWTs.</td></tr>
+          <tr><td>L3</td><td><code>const secret = 'dev-secret-do-not-use-in-production';</code></td><td>Defines a demo HMAC signing secret (always read from <code>process.env.JWT_SECRET</code> in real apps).</td></tr>
+          <tr><td>L4</td><td><code>const token = jwt.sign({ sub: 'user-42', name: 'Ada', role: 'student' }, secret, { expiresIn: '1h' });</code></td><td>Builds and signs a 3-part JWT (<code>header.payload.signature</code>) carrying user claims and an automatic 1-hour expiry.</td></tr>
+          <tr><td>L5</td><td><code>console.log('Token:');</code></td><td>Prints a label before the token.</td></tr>
+          <tr><td>L6</td><td><code>console.log(token);</code></td><td>Prints the full compact JWT string.</td></tr>
+          <tr><td>L8</td><td><code>const decoded = jwt.verify(token, secret);</code></td><td>Checks both the cryptographic signature (using <code>secret</code>) and expiry (<code>exp</code>), returning the trusted payload object.</td></tr>
+          <tr><td>L9</td><td><code>console.log('Verified payload keys:', Object.keys(decoded).join(', '));</code></td><td>Logs every key inside the verified payload: <code>sub, name, role, iat, exp</code> (the last two were added automatically by <code>jwt.sign</code>).</td></tr>
+          <tr><td>L10</td><td><code>console.log('Subject:', decoded.sub, '| Role:', decoded.role);</code></td><td>Prints the verified user subject ID and role.</td></tr>
+          <tr><td>L12</td><td><code>try {</code></td><td>Wraps an intentionally failing verification so the thrown error can be caught and displayed.</td></tr>
+          <tr><td>L13</td><td><code>jwt.verify(token, 'wrong-secret');</code></td><td>Attempts verification with a mismatched secret — throws <code>JsonWebTokenError: invalid signature</code>.</td></tr>
+          <tr><td>L14</td><td><code>} catch (err) {</code></td><td>Catches the verification failure.</td></tr>
+          <tr><td>L15</td><td><code>console.log('Wrong secret rejected:', err.message);</code></td><td>Logs <code>Wrong secret rejected: invalid signature</code>.</td></tr>
+          <tr><td>L16</td><td><code>}</code></td><td>Closes the <code>try / catch</code> block.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ sub, name, role }</code></td><td>1st arg to jwt.sign()</td><td>Payload claims object (readable by anyone after Base64URL decoding — never put secrets here).</td></tr>
+          <tr><td><code>secret</code></td><td>2nd arg to jwt.sign() / jwt.verify()</td><td>Shared secret key used with HS256 to compute and check the signature.</td></tr>
+          <tr><td><code>{ expiresIn: '1h' }</code></td><td>3rd arg (options) to jwt.sign()</td><td>Sets the <code>exp</code> claim to 3,600 seconds after <code>iat</code> (issued-at timestamp).</td></tr>
+          <tr><td><code>token</code></td><td>1st arg to jwt.verify()</td><td>The <code>header.payload.signature</code> string received from the client.</td></tr>
+          <tr><td><code>'wrong-secret'</code></td><td>2nd arg to failing jwt.verify()</td><td>Deliberately incorrect key proving signature verification rejects mismatched secrets or tampered payloads.</td></tr>
+          <tr><td><code>decoded</code></td><td>Arg to Object.keys()</td><td>Verified payload object whose own property names are joined with <code>', '</code>.</td></tr>
+          <tr><td><code>err</code></td><td>Param of catch (err)</td><td>Thrown <code>JsonWebTokenError</code> or <code>TokenExpiredError</code> whose <code>.message</code> explains why verification failed.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Captured run (Node v26.13.1, Express 5.3.0). A token’s exact string differs on every run, because the <code>iat</code> and <code>exp</code> timestamps change — but the header and payload always decode to the same claims, and a wrong secret is always rejected.</p>
     <div class="output">Token:
 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTQyIiwibmFtZSI6IkFkYSIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzk1MDQ3MTExLCJleHAiOjE3OTUwNTA3MTF9.EUEe-kTVH_9DOfOtEtJeOch2gXWoaSqqyk1EpxAhGYU
@@ -494,6 +741,46 @@ window.decodedPayload = payload;
       ]
       </script>
     </div>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: JWT Base64URL decoder playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// The real token from jwt-demo.js (signed with the demo secret).</code></td><td>Comment identifying the sample JWT string.</td></tr>
+          <tr><td>L2</td><td><code>const token = 'eyJhbGciOi...';</code></td><td>Stores the three dot-separated Base64URL segments produced by <code>jwt-demo.js</code>.</td></tr>
+          <tr><td>L4–L5</td><td><code>// Base64URL uses - and _ instead of + and /, and drops the = padding. ...</code></td><td>Comments explaining the two tiny differences between standard Base64 and URL-safe Base64URL.</td></tr>
+          <tr><td>L6</td><td><code>function decodePart(part) {</code></td><td>Defines a helper that decodes one Base64URL JWT segment back into a JavaScript object.</td></tr>
+          <tr><td>L7</td><td><code>const base64 = part.replace(/-/g, '+').replace(/_/g, '/');</code></td><td>Swaps URL-safe characters <code>-</code> and <code>_</code> back to standard Base64 <code>+</code> and <code>/</code>.</td></tr>
+          <tr><td>L8</td><td><code>const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);</code></td><td>Restores any stripped trailing <code>=</code> padding so length is an exact multiple of 4.</td></tr>
+          <tr><td>L9</td><td><code>return JSON.parse(atob(padded));</code></td><td>Calls the browser's built-in <code>atob()</code> Base64 decoder to get the JSON string, then parses it into an object.</td></tr>
+          <tr><td>L10</td><td><code>}</code></td><td>Closes <code>decodePart</code>.</td></tr>
+          <tr><td>L12</td><td><code>const parts = token.split('.');</code></td><td>Splits the JWT on its two dots into <code>[headerSegment, payloadSegment, signatureSegment]</code>.</td></tr>
+          <tr><td>L13</td><td><code>console.log('Parts found:', parts.length);</code></td><td>Logs <code>3</code> confirming the standard 3-part JWT structure.</td></tr>
+          <tr><td>L15</td><td><code>const header = decodePart(parts[0]);</code></td><td>Decodes segment 0 into <code>{ alg: 'HS256', typ: 'JWT' }</code>.</td></tr>
+          <tr><td>L16</td><td><code>const payload = decodePart(parts[1]);</code></td><td>Decodes segment 1 into the claims object — without ever knowing the secret.</td></tr>
+          <tr><td>L18</td><td><code>console.log('Header:', JSON.stringify(header));</code></td><td>Prints the decoded header JSON.</td></tr>
+          <tr><td>L19</td><td><code>console.log('Payload:', JSON.stringify(payload));</code></td><td>Prints the decoded payload JSON.</td></tr>
+          <tr><td>L20</td><td><code>console.log('Who is this? sub =', payload.sub, '| name =', payload.name);</code></td><td>Prints the subject ID and name claims.</td></tr>
+          <tr><td>L21</td><td><code>console.log('Role:', payload.role);</code></td><td>Prints the role claim (<code>student</code>).</td></tr>
+          <tr><td>L22</td><td><code>console.log('Expires one hour after issue? exp - iat =', payload.exp - payload.iat, 'seconds');</code></td><td>Subtracts issued-at from expiry to confirm <code>3600</code> seconds (1 hour).</td></tr>
+          <tr><td>L24–L26</td><td><code>// Exposed so the checks below ... window.decodedHeader = ...; window.decodedPayload = ...;</code></td><td>Attaches the decoded objects to <code>window</code> so the playground checks can inspect them.</td></tr>
+          <tr><td>L28–L29</td><td><code>// Your turn: the signature is parts[2]. ...</code></td><td>Reminder that decoding proves nothing — only the server holding the secret can verify <code>parts[2]</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>part</code></td><td>Param of decodePart()</td><td>One Base64URL-encoded JWT segment (<code>parts[0]</code> or <code>parts[1]</code>).</td></tr>
+          <tr><td><code>/-/g, '+' and /_/g, '/'</code></td><td>Args to .replace()</td><td>Global regular expressions replacing every URL-safe dash/underscore with standard Base64 characters.</td></tr>
+          <tr><td><code>(4 - (base64.length % 4)) % 4</code></td><td>Arg to '='.repeat()</td><td>Computes <code>0</code>, <code>1</code>, <code>2</code>, or <code>3</code> padding equals signs needed for a multiple of 4.</td></tr>
+          <tr><td><code>padded</code></td><td>Arg to atob()</td><td>Standard Base64 string decoded into ASCII JSON text by the browser's <code>atob()</code> function.</td></tr>
+          <tr><td><code>'.'</code></td><td>Arg to token.split()</td><td>Dot separator dividing header, payload, and signature.</td></tr>
+          <tr><td><code>header / payload</code></td><td>Args to JSON.stringify()</td><td>Objects serialized back to compact JSON strings for readable console printing.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p><strong>Example — decode a second, freshly made token:</strong></p>
     <p>This token was generated for this page with Node&rsquo;s built-in <code>crypto</code> module (an HMAC-SHA256 signature — the same <code>HS256</code> algorithm), so its signature really verifies — this is a working token, not a typed-out illustration. It was signed with a throwaway example secret, and its payload is different from the demo token&rsquo;s above: two deliberately harmless claims. Split on the dots and decode the first two parts exactly as you just did:</p>
@@ -507,6 +794,25 @@ Signature (part 3):        not decoded — it is the HMAC of parts 1 and 2,
     <p>Be blunt about what you just did: decoding a token proves nothing. Anyone can decode any token, including a forged one that was never issued by your server, so a decoded payload is just a claim written by whoever handed you the token. The payload only becomes trustworthy after the server verifies the signature with its secret — that verification, not the decoding, is what earns trust.</p>
     <p>One piece of verification hygiene belongs in your own code: pin which algorithm the server accepts, so an attacker cannot swap in a different algorithm from the one you signed with. In your own code, verify like this:</p>
     <script type="text/plain" class="code" data-lang="js" data-title="Verifying with a pinned algorithm (your own code)">const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });</script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: pinned-algorithm <code>jwt.verify()</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });</code></td><td>Verifies the JWT signature and expiry while strictly allowing only the <code>HS256</code> algorithm, blocking algorithm-confusion attacks.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>token</code></td><td>1st arg to jwt.verify()</td><td>Incoming JWT string from the client's <code>Authorization</code> header.</td></tr>
+          <tr><td><code>secret</code></td><td>2nd arg to jwt.verify()</td><td>Server's HMAC secret loaded from <code>process.env.JWT_SECRET</code>.</td></tr>
+          <tr><td><code>algorithms: ['HS256']</code></td><td>Option (3rd arg object)</td><td>Explicit allowlist of acceptable signing algorithms — rejects tokens claiming <code>alg: 'none'</code> or unexpected algorithms.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <aside class="callout warn">
       <strong>Signing is not encryption</strong>
@@ -521,6 +827,28 @@ Signature (part 3):        not decoded — it is the HMAC of parts 1 and 2,
       Host: example.com
       Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyLTQyIiwibmFtZSI6IkFkYSIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzk1MDQ3MTExLCJleHAiOjE3OTUwNTA3MTF9.EUEe-kTVH_9DOfOtEtJeOch2gXWoaSqqyk1EpxAhGYU
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: HTTP request with <code>Bearer</code> JWT header</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>GET /api/my-grades HTTP/1.1</code></td><td>HTTP request line: method (<code>GET</code>), protected endpoint path (<code>/api/my-grades</code>), and protocol version (<code>HTTP/1.1</code>).</td></tr>
+          <tr><td>L2</td><td><code>Host: example.com</code></td><td>Required HTTP/1.1 header naming the destination server host.</td></tr>
+          <tr><td>L3</td><td><code>Authorization: Bearer eyJhbGciOi...</code></td><td>Carries the signed JWT using the standard <code>Bearer</code> authentication scheme; server middleware extracts the token after <code>'Bearer '</code> and calls <code>jwt.verify()</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every header & token part</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /api/my-grades</code></td><td>Method & path</td><td>Read request to a protected API endpoint that checks identity before returning grades.</td></tr>
+          <tr><td><code>Host</code></td><td>HTTP request header</td><td>Domain receiving the request.</td></tr>
+          <tr><td><code>Authorization</code></td><td>HTTP request header</td><td>Standard header for sending credentials or tokens.</td></tr>
+          <tr><td><code>Bearer &lt;token&gt;</code></td><td>Header scheme & value</td><td><code>Bearer</code> tells the server "grant access to whoever bears this token," followed by one space and the 3-part compact JWT.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>The word <code>Bearer</code> means “whoever bears (carries) this token” — the server does not ask for anything else. Middleware on the server reads the header, runs the same <code>verify</code> you saw in the demo, and — if it passes — copies the claims onto the request (often as <code>req.user</code>), so route handlers and role guards can use <code>sub</code> and <code>role</code> exactly the way the session version used <code>req.session</code>. Same authorization logic, different delivery van.</p>
     <p>The claim names are short because tokens travel with every request. Make sure you can read them fluently:</p>
 
@@ -554,13 +882,13 @@ Content-Type: application/json
     <p>Same route, same server — the only difference is whether a verifiable token arrived with the request. A 200 means the signature checked out and the claims could be trusted; a 401 means identity was never proven, exactly as it did for sessions in Section 4.2.</p>
 
     <aside class="callout listen">
-  <strong>Hear it explained: JSON Web Tokens</strong>
-  <p>About four minutes on signed, not secret: anyone can read a token; only verification earns trust.</p>
-  <audio controls preload="metadata" src="../audio/wk4-jwt.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk4-jwt-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: JSON Web Tokens</strong>
+      <p>About four minutes on signed, not secret: anyone can read a token; only verification earns trust.</p>
+      <audio controls preload="metadata" src="../audio/wk4-jwt.mp3"></audio>
+      <p class="small"><a href="../audio/wk4-jwt-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: tokens and JWTs">
+    <div class="quiz" data-title="Check your understanding: tokens and JWTs">
       <script type="application/json">
       [
         {"q": "What are the three parts of a JWT, in order?", "shuffle": true, "choices": ["Header, payload, signature", "Username, password, session ID", "Cookie, session, token", "Header, body, footer"], "answer": 0, "explain": "A JWT is `header.payload.signature`, joined by dots. The first two parts are Base64URL-encoded JSON; the third is computed from them plus the secret."},
@@ -630,6 +958,56 @@ Content-Type: application/json
         res.send('Course deleted');
       });
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>requireLogin</code> &amp; <code>requireRole</code> guard middleware</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// Guard 1: you must be signed in. (Authentication)</code></td><td>Comment labeling the authentication guard.</td></tr>
+          <tr><td>L2</td><td><code>function requireLogin(req, res, next) {</code></td><td>Declares standard 3-parameter Express middleware checking whether the visitor is logged in.</td></tr>
+          <tr><td>L3</td><td><code>if (!req.session.userId) {</code></td><td>Checks if the session has no logged-in <code>userId</code>.</td></tr>
+          <tr><td>L4</td><td><code>return res.status(401).send('Please log in first');</code></td><td>Stops the request with <code>401 Unauthorized</code>; <code>return</code> ensures <code>next()</code> is never called.</td></tr>
+          <tr><td>L5</td><td><code>}</code></td><td>Closes the guard check.</td></tr>
+          <tr><td>L6</td><td><code>next();</code></td><td>User is authenticated — hands control to the next middleware or route handler.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes <code>requireLogin</code>.</td></tr>
+          <tr><td>L9</td><td><code>// Guard 2: you must hold one specific role. (Authorization)</code></td><td>Comment labeling the role-based authorization factory.</td></tr>
+          <tr><td>L10</td><td><code>function requireRole(role) {</code></td><td>Middleware factory accepting the required role name (e.g. <code>'instructor'</code>) and returning a customized middleware function.</td></tr>
+          <tr><td>L11</td><td><code>return (req, res, next) =&gt; {</code></td><td>Returns the actual Express middleware closure that remembers <code>role</code>.</td></tr>
+          <tr><td>L12</td><td><code>if (!req.session.userId) {</code></td><td>First checks authentication — you must know who someone is before checking their role.</td></tr>
+          <tr><td>L13</td><td><code>return res.status(401).send('Please log in first');</code></td><td>Unauthenticated visitors always get <code>401 Unauthorized</code>.</td></tr>
+          <tr><td>L14</td><td><code>}</code></td><td>Closes the authentication check.</td></tr>
+          <tr><td>L15</td><td><code>if (req.session.role !== role) {</code></td><td>Then checks authorization: does the logged-in user's role strictly match the required <code>role</code>?</td></tr>
+          <tr><td>L16</td><td><code>return res.status(403).send('You are not allowed to do this');</code></td><td>Authenticated user with insufficient role gets <code>403 Forbidden</code>.</td></tr>
+          <tr><td>L17</td><td><code>}</code></td><td>Closes the role check.</td></tr>
+          <tr><td>L18</td><td><code>next();</code></td><td>Both checks passed — passes the request forward to the protected handler.</td></tr>
+          <tr><td>L19</td><td><code>};</code></td><td>Closes the returned middleware arrow function.</td></tr>
+          <tr><td>L20</td><td><code>}</code></td><td>Closes <code>requireRole</code>.</td></tr>
+          <tr><td>L22</td><td><code>// Using the guards: they run before the handler, in order.</code></td><td>Comment explaining per-route guard chaining.</td></tr>
+          <tr><td>L23</td><td><code>app.get('/my-grades', requireLogin, (req, res) =&gt; {</code></td><td>Mounts <code>requireLogin</code> directly in front of the <code>GET /my-grades</code> handler (passed as a function reference, without parentheses).</td></tr>
+          <tr><td>L24</td><td><code>res.send('Grades for user ' + req.session.userId);</code></td><td>Runs only when <code>requireLogin</code> calls <code>next()</code>, using the trusted session <code>userId</code>.</td></tr>
+          <tr><td>L25</td><td><code>});</code></td><td>Closes <code>GET /my-grades</code>.</td></tr>
+          <tr><td>L27</td><td><code>app.post('/grades', requireRole('instructor'), (req, res) =&gt; {</code></td><td>Calls <code>requireRole('instructor')</code> at startup to produce a middleware guard specifically enforcing the <code>instructor</code> role.</td></tr>
+          <tr><td>L28</td><td><code>res.send('Grade saved');</code></td><td>Runs only for signed-in instructors.</td></tr>
+          <tr><td>L29</td><td><code>});</code></td><td>Closes <code>POST /grades</code>.</td></tr>
+          <tr><td>L31</td><td><code>app.delete('/courses/:id', requireRole('admin'), (req, res) =&gt; {</code></td><td>Protects course deletion so only signed-in <code>admin</code> accounts can reach the handler.</td></tr>
+          <tr><td>L32</td><td><code>res.send('Course deleted');</code></td><td>Runs only for signed-in admins.</td></tr>
+          <tr><td>L33</td><td><code>});</code></td><td>Closes <code>DELETE /courses/:id</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>req, res, next</code></td><td>Middleware parameters</td><td>Request (carrying <code>req.session</code>), Response (for <code>401</code>/<code>403</code> rejections), and <code>next()</code> callback that advances the pipeline.</td></tr>
+          <tr><td><code>role</code></td><td>Param of requireRole()</td><td>Required role string (<code>'instructor'</code> or <code>'admin'</code>) captured by the returned middleware closure.</td></tr>
+          <tr><td><code>401 / 403</code></td><td>Args to res.status()</td><td><code>401</code> = identity not proven (authentication failed); <code>403</code> = known user lacks permission (authorization failed).</td></tr>
+          <tr><td><code>requireLogin</code></td><td>2nd arg to app.get()</td><td>Middleware function passed directly (no <code>()</code>) so Express calls it on each request.</td></tr>
+          <tr><td><code>requireRole('instructor') / requireRole('admin')</code></td><td>2nd arg to app.post() / app.delete()</td><td>Called once during route registration to return a configured <code>(req, res, next)</code> middleware function.</td></tr>
+          <tr><td><code>'/courses/:id'</code></td><td>1st arg to app.delete()</td><td>Parameterized URL path where <code>:id</code> captures the course ID to delete.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Read <code>requireRole</code> closely: it is a function that <em>returns</em> a middleware function, which is how the role you want — <code>'instructor'</code>, <code>'admin'</code> — gets baked into that route’s guard. And notice the order inside it: identity first, permission second. You cannot check what someone may do until you know who they are.</p>
 
     <h3>401 vs 403: two different kinds of “no”</h3>
@@ -661,6 +1039,28 @@ Content-Type: application/json
 
       Please log in first
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: unauthenticated <code>401</code> HTTP exchange</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>GET /my-grades HTTP/1.1</code></td><td>Client requests the protected <code>/my-grades</code> route.</td></tr>
+          <tr><td>L2</td><td><code>Host: example.com</code></td><td>Target host header.</td></tr>
+          <tr><td>L3</td><td><code>(no session cookie sent with this request)</code></td><td>Annotation noting no <code>Cookie</code> header arrived, so <code>req.session.userId</code> is <code>undefined</code>.</td></tr>
+          <tr><td>L5</td><td><code>HTTP/1.1 401 Unauthorized</code></td><td>Response status line sent by <code>requireLogin</code> — identity has not been proven.</td></tr>
+          <tr><td>L7</td><td><code>Please log in first</code></td><td>Plain-text response body explaining what the client needs to do next.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every HTTP element</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /my-grades</code></td><td>Request method & path</td><td>Protected route guarded by <code>requireLogin</code>.</td></tr>
+          <tr><td><code>401 Unauthorized</code></td><td>HTTP status code & phrase</td><td>Signals missing or invalid authentication (never 403 when the server does not know who is asking).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <script type="text/plain" class="code" data-lang="text" data-title="A signed-in student on an instructor route: the answer is 403">
       POST /grades HTTP/1.1
       Host: example.com
@@ -670,6 +1070,29 @@ Content-Type: application/json
 
       You are not allowed to do this
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: insufficient-role <code>403</code> HTTP exchange</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>POST /grades HTTP/1.1</code></td><td>Client attempts to post grades on an instructor-only endpoint.</td></tr>
+          <tr><td>L2</td><td><code>Host: example.com</code></td><td>Target host header.</td></tr>
+          <tr><td>L3</td><td><code>Cookie: connect.sid=&lt;a student's live session ID&gt;</code></td><td>Browser sends a valid session cookie belonging to a logged-in student — authentication succeeds, so <code>req.session.userId</code> exists and <code>req.session.role</code> is <code>'student'</code>.</td></tr>
+          <tr><td>L5</td><td><code>HTTP/1.1 403 Forbidden</code></td><td>Response status line sent by <code>requireRole('instructor')</code> — the server knows who you are, and refuses the action.</td></tr>
+          <tr><td>L7</td><td><code>You are not allowed to do this</code></td><td>Response body confirming permission was denied.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every HTTP element</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /grades</code></td><td>Request method & path</td><td>Route guarded by <code>requireRole('instructor')</code>.</td></tr>
+          <tr><td><code>Cookie: connect.sid=...</code></td><td>Request header</td><td>Valid session cookie proving identity (authentication passes).</td></tr>
+          <tr><td><code>403 Forbidden</code></td><td>HTTP status code & phrase</td><td>Signals authorization failure for a known, authenticated user.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Both responses come straight from the guard code above, including the message text. The first request never got its identity checked because there was no identity to check; the second passed authentication and failed authorization — the student is known, and still not allowed.</p>
 
     <h3>Try the permission matrix</h3>
@@ -712,6 +1135,38 @@ console.log('guest, view grades:      ', can('guest', 'view grades'));</textarea
       ]
       </script>
     </div>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: permission matrix <code>can(role, action)</code> playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L2</td><td><code>// The permission matrix from the table above, as data. ...</code></td><td>Comments describing the data-driven role-to-actions map.</td></tr>
+          <tr><td>L3</td><td><code>const PERMISSIONS = {</code></td><td>Declares a lookup object mapping each role name to an array of allowed action strings.</td></tr>
+          <tr><td>L4</td><td><code>student: ['view courses', 'view grades', 'submit homework'],</code></td><td>Least-privilege action list for students (3 actions).</td></tr>
+          <tr><td>L5</td><td><code>instructor: ['view courses', 'view grades', 'submit homework', 'edit grades', 'post announcements'],</code></td><td>Instructor action list — adds grading and announcements, but cannot delete courses or manage users.</td></tr>
+          <tr><td>L6</td><td><code>admin: ['view courses', 'view grades', 'submit homework', 'edit grades', 'post announcements', 'delete course', 'manage users']</code></td><td>Admin action list covering all 7 actions.</td></tr>
+          <tr><td>L7</td><td><code>};</code></td><td>Closes the <code>PERMISSIONS</code> map.</td></tr>
+          <tr><td>L9</td><td><code>// Answer one cell of the matrix. An unknown role can do nothing.</code></td><td>Comment explaining default-deny behavior.</td></tr>
+          <tr><td>L10</td><td><code>function can(role, action) {</code></td><td>Declares the authorization helper returning <code>true</code> or <code>false</code>.</td></tr>
+          <tr><td>L11</td><td><code>const allowed = PERMISSIONS[role];</code></td><td>Looks up the array of allowed actions for <code>role</code> (returns <code>undefined</code> for unknown roles like <code>'guest'</code>).</td></tr>
+          <tr><td>L12</td><td><code>if (!allowed) return false;</code></td><td>Default-deny guard: any unrecognized role immediately gets <code>false</code> instead of crashing on <code>undefined.includes()</code>.</td></tr>
+          <tr><td>L13</td><td><code>return allowed.includes(action);</code></td><td>Returns <code>true</code> only if the exact <code>action</code> string appears in that role's array.</td></tr>
+          <tr><td>L14</td><td><code>}</code></td><td>Closes <code>can()</code>.</td></tr>
+          <tr><td>L16–L18</td><td><code>// Exposed so the checks below ... window.can = can; window.PERMISSIONS = PERMISSIONS;</code></td><td>Exposes the function and table to <code>window</code> for the automated playground checks.</td></tr>
+          <tr><td>L20–L25</td><td><code>console.log('student, view grades: ...', can(...)); ... console.log('guest, view grades: ...', can('guest', 'view grades'));</code></td><td>Tests six role/action pairs across student, instructor, admin, and unknown <code>guest</code> roles and logs each boolean result.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>role</code></td><td>1st param of can()</td><td>Role name string looked up as a property key on <code>PERMISSIONS</code> (e.g. <code>'student'</code>, <code>'instructor'</code>, <code>'admin'</code>, <code>'guest'</code>).</td></tr>
+          <tr><td><code>action</code></td><td>2nd param of can()</td><td>Permission string checked against the role's allowed list via <code>.includes(action)</code>.</td></tr>
+          <tr><td><code>PERMISSIONS[role]</code></td><td>Bracket property lookup</td><td>Dynamically fetches the array for the given role string, or <code>undefined</code> if not defined.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <aside class="callout warn">
       <strong>Hide it in the UI <em>and</em> enforce it on the server</strong>
@@ -750,13 +1205,13 @@ function requireRole(role) {
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Authorization — Roles and Protected Routes</strong>
-  <p>About four and a half minutes on the two questions every protected route asks — who are you, and may you do this — and why a 401 and a 403 are different kinds of no.</p>
-  <audio controls preload="metadata" src="../audio/wk4-authorization.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk4-authorization-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Authorization — Roles and Protected Routes</strong>
+      <p>About four and a half minutes on the two questions every protected route asks — who are you, and may you do this — and why a 401 and a 403 are different kinds of no.</p>
+      <audio controls preload="metadata" src="../audio/wk4-authorization.mp3"></audio>
+      <p class="small"><a href="../audio/wk4-authorization-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: roles and protected routes">
+    <div class="quiz" data-title="Check your understanding: roles and protected routes">
       <script type="application/json">
       [
         {"q": "A signed-in student sends a request to a route guarded by `requireRole('instructor')`. What comes back?", "shuffle": true, "choices": ["`200`, because the student is logged in", "`401`, because the role is wrong", "`403`, because the student is known but not allowed", "`404`, because the route is hidden"], "answer": 2, "explain": "Authentication already succeeded — the server knows this is a student. Failing the permission check for a known user is 403 Forbidden."},
@@ -802,6 +1257,28 @@ eb2b48df232a7b2a5cdcf0f9ba69e33f9dffd2c08e92e378cb7fed0281a95b02
       // in every clone, and in every screenshot of this file. Do not do this.
       // const sessionSecret = 'super-secret-value-written-in-code';
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: environment-variable secrets</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// Good: the value comes from the environment, not the source file.</code></td><td>Comment marking the safe pattern.</td></tr>
+          <tr><td>L2</td><td><code>const sessionSecret = process.env.SESSION_SECRET;</code></td><td>Reads the session-signing secret from the host environment (or a gitignored <code>.env</code> file).</td></tr>
+          <tr><td>L3</td><td><code>const jwtSecret = process.env.JWT_SECRET;</code></td><td>Reads a separate JWT-signing secret from the environment — keeping different secrets isolated.</td></tr>
+          <tr><td>L5–L6</td><td><code>// Bad: a real secret written into code will end up in Git history, ...</code></td><td>Comments warning why hard-coded secrets leak permanently into version control.</td></tr>
+          <tr><td>L7</td><td><code>// const sessionSecret = 'super-secret-value-written-in-code';</code></td><td>Commented-out anti-pattern showing what never to write in source files.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every identifier & variable</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>process.env</code></td><td>Node global object</td><td>Dictionary of environment variables supplied by your OS, hosting platform, or <code>.env</code> loader (never committed to Git).</td></tr>
+          <tr><td><code>SESSION_SECRET / JWT_SECRET</code></td><td>Env variable names</td><td>Distinct random secret strings for signing session cookies and JWTs independently.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Why the fuss? Code gets copied: into Git, onto teammates’ laptops, into error reports. A secret committed once stays in the repository’s history even after you delete the line. Environment variables keep the secret in exactly one place — the server’s configuration — and let every developer use a different throwaway value on their own machine. If a real secret ever does leak, the fix is to <em>rotate</em> it: generate a new one, deploy it, and the leaked value becomes worthless.</p>
 
     <p>The full setup — the <code>.env</code> file, the <code>.gitignore</code> line that keeps it out of Git, and reading the values back with <code>process.env</code> — lives in <a href="../wk3/index.html#s3-6">Section 3.6</a>, and it is not repeated here. This section adds only the rule: if a value would grant power to whoever holds it, it belongs in the environment, never in the source.</p>
@@ -820,6 +1297,32 @@ eb2b48df232a7b2a5cdcf0f9ba69e33f9dffd2c08e92e378cb7fed0281a95b02
         [username]
       );
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: SQL injection vs parameterized query</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L2</td><td><code>// VULNERABLE: the input becomes part of the SQL itself. ...</code></td><td>Comments explaining how string concatenation lets input break out of quotes and inject SQL logic.</td></tr>
+          <tr><td>L3</td><td><code>const badSql = "SELECT * FROM users WHERE name = '" + username + "'";</code></td><td>Unsafe string concatenation: if <code>username</code> is <code>' OR '1'='1</code>, the resulting SQL matches every user row.</td></tr>
+          <tr><td>L5–L6</td><td><code>// SAFE (Week 3 pattern): the ? is a placeholder. ...</code></td><td>Comments introducing parameterized queries.</td></tr>
+          <tr><td>L7</td><td><code>const [rows] = await db.execute(</code></td><td>Runs a prepared SQL statement on the MySQL connection/pool and destructures the returned result rows.</td></tr>
+          <tr><td>L8</td><td><code>'SELECT * FROM users WHERE name = ?',</code></td><td>SQL command structure containing a <code>?</code> placeholder — parsed by MySQL before any user data is attached.</td></tr>
+          <tr><td>L9</td><td><code>[username]</code></td><td>Separate parameter array bound strictly as a literal string value, so quotes or <code>OR</code> inside <code>username</code> are never executed as SQL.</td></tr>
+          <tr><td>L10</td><td><code>);</code></td><td>Closes the <code>db.execute()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>username</code></td><td>Untrusted user input</td><td>String provided by the client; must always travel as a bound parameter, never concatenated into SQL.</td></tr>
+          <tr><td><code>'SELECT ... WHERE name = ?'</code></td><td>1st arg to db.execute()</td><td>Fixed SQL template string with <code>?</code> parameter placeholder.</td></tr>
+          <tr><td><code>[username]</code></td><td>2nd arg to db.execute()</td><td>Array of values bound in order to each <code>?</code> placeholder safely as data.</td></tr>
+          <tr><td><code>[rows]</code></td><td>Destructured return value</td><td><code>mysql2</code>'s <code>execute()</code> resolves to <code>[rows, fields]</code>; destructuring grabs the matching rows array.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>What the database actually receives from the vulnerable version, when the username field contains <code>' OR '1'='1</code>:</p>
     <div class="output">SELECT * FROM users WHERE name = '' OR '1'='1'</div>
     <p>The attacker&rsquo;s first quote closes the name string early, and the rest of the input becomes part of the condition. <code>'1'='1'</code> is always true, so the <code>WHERE</code> clause matches <em>every</em> row in the table — the query the server meant to run for one user now runs for all of them. With the placeholder version in the safe code above, that same input is compared, as data, against actual names, matches nobody, and changes nothing.</p>
@@ -842,6 +1345,30 @@ eb2b48df232a7b2a5cdcf0f9ba69e33f9dffd2c08e92e378cb7fed0281a95b02
       // Visitors see the characters; nothing is built and nothing runs.
       profileEl.textContent = displayName;
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: XSS: <code>innerHTML</code> vs <code>textContent</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// A stored display name, typed by a user — so it is data, not code:</code></td><td>Comment reminding you that user-supplied display names are untrusted input.</td></tr>
+          <tr><td>L2</td><td><code>const displayName = '&lt;img src="x" onerror="alert(1)"&gt;';</code></td><td>Simulates a malicious display name containing an HTML <code>&lt;img&gt;</code> tag whose broken <code>src="x"</code> triggers JavaScript inside <code>onerror</code>.</td></tr>
+          <tr><td>L4–L6</td><td><code>// Don't (VULNERABLE): innerHTML parses the string as markup. ...</code></td><td>Comments explaining why assigning untrusted text to <code>innerHTML</code> causes Stored XSS.</td></tr>
+          <tr><td>L7</td><td><code>profileEl.innerHTML = displayName;</code></td><td>VULNERABLE: parses <code>displayName</code> as live HTML, creates the <code>&lt;img&gt;</code> element, fails to load <code>x</code>, and executes <code>alert(1)</code> in every visitor's browser.</td></tr>
+          <tr><td>L9–L10</td><td><code>// Fix: textContent inserts the same string as plain text. ...</code></td><td>Comments introducing the safe DOM property.</td></tr>
+          <tr><td>L11</td><td><code>profileEl.textContent = displayName;</code></td><td>SAFE: inserts the exact characters as literal text — visitors literally see <code>&lt;img ...&gt;</code> and zero JavaScript executes.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every property & payload piece</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>profileEl.innerHTML</code></td><td>DOM property (unsafe for untrusted text)</td><td>Invokes the browser's HTML parser — turns angle brackets into real DOM nodes and event handlers.</td></tr>
+          <tr><td><code>profileEl.textContent</code></td><td>DOM property (safe)</td><td>Sets plain text only; HTML tags and quotes are never parsed or executed.</td></tr>
+          <tr><td><code>src="x" onerror="alert(1)"</code></td><td>Example XSS payload</td><td>Classic proof-of-concept XSS vector: an invalid image URL guarantees the <code>onerror</code> script fires immediately if rendered as HTML.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <script type="text/plain" class="code" data-lang="html" data-title="The same rule in Vue: {{ }} vs v-html">
       <!-- Fix: {{ }} escapes by default — the name shows as text. -->
       <p>{{ displayName }}</p>
@@ -850,6 +1377,27 @@ eb2b48df232a7b2a5cdcf0f9ba69e33f9dffd2c08e92e378cb7fed0281a95b02
            exactly like innerHTML above. -->
       <p v-html="displayName"></p>
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: Vue template escaping: <code>{{ }}</code> vs <code>v-html</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>&lt;!-- Fix: {{ }} escapes by default — the name shows as text. --&gt;</code></td><td>HTML comment labeling the safe default Vue syntax.</td></tr>
+          <tr><td>L2</td><td><code>&lt;p&gt;{{ displayName }}&lt;/p&gt;</code></td><td>SAFE: Vue mustache interpolation automatically escapes <code>&lt;</code>, <code>&gt;</code>, and quotes into plain text, identical in safety to <code>textContent</code>.</td></tr>
+          <tr><td>L4–L5</td><td><code>&lt;!-- Don't (VULNERABLE): v-html inserts the string as markup, ... --&gt;</code></td><td>HTML comment warning against raw HTML rendering.</td></tr>
+          <tr><td>L6</td><td><code>&lt;p v-html="displayName"&gt;&lt;/p&gt;</code></td><td>VULNERABLE: Vue's <code>v-html</code> directive writes directly to <code>innerHTML</code>, executing any attacker-supplied script in <code>displayName</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every template feature & directive</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>{{ displayName }}</code></td><td>Vue text interpolation</td><td>Automatically HTML-escapes the value of <code>displayName</code> before placing it inside <code>&lt;p&gt;</code>.</td></tr>
+          <tr><td><code>v-html="displayName"</code></td><td>Vue directive (dangerous)</td><td>Bypasses escaping and injects raw HTML — never bind it to user-supplied or un-sanitized strings.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <h3>5 · Keep dependencies updated</h3>
     <p>Your app stands on packages you did not write, and vulnerabilities are found in popular packages regularly. Node ships with a scanner for exactly this: running <code>npm audit</code> in a project compares your installed dependency versions against a database of known vulnerabilities and reports what it finds, with suggested fixes (often <code>npm audit fix</code>, or updating the package yourself). Be honest about what it is: <code>npm audit</code> is a scanner, not a shield. It can only flag problems that are already known and catalogued, and a clean report does not prove your app is secure. Run it before every deployment anyway — it catches the known, fixable problems, which are the embarrassing ones to ship.</p>
@@ -956,6 +1504,39 @@ To address all issues, run:
           ├── app.js              Week 2: fetch() calls to the API; renders the list
           └── styles.css          Week 2: presentation
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: capstone project directory tree</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>course-book-tracker/</code></td><td>Project root folder holding the whole full-stack Express application.</td></tr>
+          <tr><td>L2</td><td><code>├── package.json            Week 1: project manifest; lists express, express-session</code></td><td>Records dependencies, start scripts, and project metadata so <code>npm install</code> reproduces the environment.</td></tr>
+          <tr><td>L3</td><td><code>├── .env                    Secrets live here, never in Git (Week 4 hygiene)</code></td><td>Stores <code>SESSION_SECRET</code> and database credentials outside source control (listed in <code>.gitignore</code>).</td></tr>
+          <tr><td>L4</td><td><code>├── server.js               Week 1: creates the app, mounts everything, listens</code></td><td>Main entry point: configures JSON/session/static middleware, mounts routers, and calls <code>app.listen()</code>.</td></tr>
+          <tr><td>L5</td><td><code>├── middleware/</code></td><td>Folder grouping reusable Express middleware modules.</td></tr>
+          <tr><td>L6</td><td><code>│   └── auth.js             Week 2 + 4: requireLogin and requireRole guards</code></td><td>Exports authentication and role-authorization guards shared across protected routes.</td></tr>
+          <tr><td>L7</td><td><code>├── routes/</code></td><td>Folder splitting endpoints into modular <code>express.Router()</code> files.</td></tr>
+          <tr><td>L8</td><td><code>│   ├── auth.js             Week 4: POST /login, POST /logout</code></td><td>Handles credential checks, session regeneration, and logout.</td></tr>
+          <tr><td>L9</td><td><code>│   └── books.js            Week 2: the REST API — GET/POST/PUT/DELETE /api/books</code></td><td>Implements CRUD endpoints for books behind the auth guards.</td></tr>
+          <tr><td>L10</td><td><code>├── db.js                   Week 3: database connection (MongoDB or MySQL)</code></td><td>Centralizes database connection and parameterized CRUD helper functions.</td></tr>
+          <tr><td>L11</td><td><code>└── public/</code></td><td>Static front-end folder served by <code>express.static('public')</code>.</td></tr>
+          <tr><td>L12</td><td><code>    ├── index.html          Week 2: the page the browser loads</code></td><td>Main HTML shell loaded by the browser on the same origin as the API.</td></tr>
+          <tr><td>L13</td><td><code>    ├── app.js              Week 2: fetch() calls to the API; renders the list</code></td><td>Browser script talking to <code>/api/books</code> via <code>fetch()</code> and updating the DOM without page reloads.</td></tr>
+          <tr><td>L14</td><td><code>    └── styles.css          Week 2: presentation</code></td><td>Stylesheet for the front-end UI.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every architectural layer</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>server.js</code></td><td>Entry point</td><td>Wires middleware in order: body parsers → session → static files → route modules → error handler.</td></tr>
+          <tr><td><code>middleware/ &amp; routes/</code></td><td>Back-end separation</td><td>Keeps auth guards reusable and groups related endpoints cleanly instead of cramming everything into one file.</td></tr>
+          <tr><td><code>db.js</code></td><td>Persistence layer</td><td>Isolates MongoDB/MySQL driver details so route handlers stay short and readable.</td></tr>
+          <tr><td><code>public/</code></td><td>Front-end static assets</td><td>Served from the same host/port as the API so session cookies travel automatically with no CORS headaches.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Read the tree as a map of the course: every file exists because one week’s idea needed a home. Routes never talk to the database directly without passing the middleware folder first, and the browser never talks to the database at all — only to the API.</p>
 
     <h3>One request, end to end</h3>
@@ -995,14 +1576,14 @@ To address all issues, run:
 
       // Create one book for the signed-in user.
       router.post('/api/books', requireLogin, async (req, res) => {
-        const { title, author } = req.body;
-        if (!title || !author) {
+        const { title, author } = req.body || {};
+        if (typeof title !== 'string' || !title.trim() || typeof author !== 'string' || !author.trim()) {
           return res.status(400).json({ error: 'title and author are required' });
         }
         // The owner comes from the session — never from the request body.
         const book = await db.insertBook({
-          title,
-          author,
+          title: title.trim(),
+          author: author.trim(),
           ownerId: req.session.userId
         });
         res.status(201).json(book);
@@ -1010,6 +1591,46 @@ To address all issues, run:
 
       module.exports = router;
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: capstone <code>routes/books.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express so this file can create a sub-router.</td></tr>
+          <tr><td>L2</td><td><code>const { requireLogin } = require('../middleware/auth');</code></td><td>Imports the <code>requireLogin</code> guard via destructuring from <code>middleware/auth.js</code>.</td></tr>
+          <tr><td>L3</td><td><code>const db = require('../db');</code></td><td>Imports the app's database helper module.</td></tr>
+          <tr><td>L5</td><td><code>const router = express.Router();</code></td><td>Creates a modular router instance (mounted in <code>server.js</code> with <code>app.use(booksRouter)</code>; if mounted with a prefix like <code>app.use('/api/books', booksRouter)</code>, the path below would shorten to <code>'/'</code>).</td></tr>
+          <tr><td>L7</td><td><code>// Create one book for the signed-in user.</code></td><td>Comment describing this endpoint's responsibility.</td></tr>
+          <tr><td>L8</td><td><code>router.post('/api/books', requireLogin, async (req, res) =&gt; {</code></td><td>Registers <code>POST /api/books</code>, running <code>requireLogin</code> first and an <code>async</code> handler only if the visitor is signed in.</td></tr>
+          <tr><td>L9</td><td><code>const { title, author } = req.body || {};</code></td><td>Safely extracts <code>title</code> and <code>author</code> from the parsed JSON body.</td></tr>
+          <tr><td>L10</td><td><code>if (typeof title !== 'string' || !title.trim() || typeof author !== 'string' || !author.trim()) {</code></td><td>Validates both fields are non-empty, non-whitespace strings (rejecting missing values, blanks, or non-string payloads).</td></tr>
+          <tr><td>L11</td><td><code>return res.status(400).json({ error: 'title and author are required' });</code></td><td>Returns <code>400 Bad Request</code> with a clear JSON error message if validation fails.</td></tr>
+          <tr><td>L12</td><td><code>}</code></td><td>Closes the validation guard.</td></tr>
+          <tr><td>L13</td><td><code>// The owner comes from the session — never from the request body.</code></td><td>Comment highlighting ownership security.</td></tr>
+          <tr><td>L14</td><td><code>const book = await db.insertBook({</code></td><td>Awaits the database insert helper and receives the saved book record (with its generated ID).</td></tr>
+          <tr><td>L15</td><td><code>title: title.trim(),</code></td><td>Stores the cleaned book title.</td></tr>
+          <tr><td>L16</td><td><code>author: author.trim(),</code></td><td>Stores the cleaned author name.</td></tr>
+          <tr><td>L17</td><td><code>ownerId: req.session.userId</code></td><td>Stamps ownership from the server-side session — ignoring any <code>ownerId</code> a client might try to spoof in <code>req.body</code>.</td></tr>
+          <tr><td>L18</td><td><code>});</code></td><td>Closes the book object and <code>db.insertBook()</code> call.</td></tr>
+          <tr><td>L19</td><td><code>res.status(201).json(book);</code></td><td>Responds with REST status <code>201 Created</code> and the newly stored book as JSON.</td></tr>
+          <tr><td>L20</td><td><code>});</code></td><td>Closes the async route handler and <code>router.post()</code> call.</td></tr>
+          <tr><td>L22</td><td><code>module.exports = router;</code></td><td>Exports the router so <code>server.js</code> can load it with <code>require('./routes/books')</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/api/books'</code></td><td>1st arg to router.post()</td><td>Endpoint path handled by this route.</td></tr>
+          <tr><td><code>requireLogin</code></td><td>2nd arg to router.post()</td><td>Guard middleware returning <code>401</code> if no session exists; otherwise calls <code>next()</code>.</td></tr>
+          <tr><td><code>async (req, res) =&gt; { ... }</code></td><td>3rd arg to router.post()</td><td>Async route handler (Express 5 automatically forwards any rejected promise here to the error handler).</td></tr>
+          <tr><td><code>{ title, author, ownerId }</code></td><td>Arg to db.insertBook()</td><td>Sanitized record object persisted to MongoDB or MySQL.</td></tr>
+          <tr><td><code>201</code></td><td>Arg to res.status()</td><td>HTTP <code>201 Created</code> status code for a newly created REST resource.</td></tr>
+          <tr><td><code>book</code></td><td>Arg to res.json()</td><td>Saved book object (including database ID) returned to the front end.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>And in the browser, the front end that calls it. Notice what the browser code does <em>not</em> do: it never touches the session cookie, never names a user ID, and never talks to the database. It asks the API, and renders what comes back.</p>
     <script type="text/plain" class="code" data-lang="js" data-title="public/app.js — adding a book from the page (capstone sketch)">
       async function addBook(title, author) {
@@ -1023,10 +1644,52 @@ To address all issues, run:
           window.location = '/login.html';
           return;
         }
+        if (!res.ok) {
+          throw new Error('Could not save book: ' + res.status);
+        }
         const book = await res.json();   // the 201 response: the saved book
         renderBook(book);                // add it to the list already on screen
       }
     </script>
+    <details class="reveal c4-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: capstone <code>public/app.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table c4-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>async function addBook(title, author) {</code></td><td>Declares an <code>async</code> browser helper triggered when the user submits the Add Book form.</td></tr>
+          <tr><td>L2</td><td><code>const res = await fetch('/api/books', {</code></td><td>Sends a same-origin HTTP request to the Express API; the browser attaches the session cookie automatically.</td></tr>
+          <tr><td>L3</td><td><code>method: 'POST',</code></td><td>Uses HTTP <code>POST</code> to create a new book resource.</td></tr>
+          <tr><td>L4</td><td><code>headers: { 'Content-Type': 'application/json' },</code></td><td>Tells Express's <code>express.json()</code> middleware that the request body is JSON.</td></tr>
+          <tr><td>L5</td><td><code>body: JSON.stringify({ title, author })</code></td><td>Serializes the form values to a JSON string — notice no <code>ownerId</code> or session token is passed by the client.</td></tr>
+          <tr><td>L6</td><td><code>});</code></td><td>Closes the options object and awaits the HTTP <code>Response</code>.</td></tr>
+          <tr><td>L7</td><td><code>if (res.status === 401) {</code></td><td>Checks whether <code>requireLogin</code> rejected the request because the user's session expired or was logged out.</td></tr>
+          <tr><td>L8</td><td><code>// The guard answered: the session is gone, so go log in again.</code></td><td>Comment explaining the redirect branch.</td></tr>
+          <tr><td>L9</td><td><code>window.location = '/login.html';</code></td><td>Navigates the browser to the login page so the user can re-authenticate.</td></tr>
+          <tr><td>L10</td><td><code>return;</code></td><td>Stops execution so we do not try to parse or render an error response as a book.</td></tr>
+          <tr><td>L11</td><td><code>}</code></td><td>Closes the <code>401</code> handler.</td></tr>
+          <tr><td>L12</td><td><code>if (!res.ok) {</code></td><td>Catches any other HTTP failure (such as <code>400 Bad Request</code> or <code>500</code>) because <code>fetch()</code> does not reject on HTTP error status codes.</td></tr>
+          <tr><td>L13</td><td><code>throw new Error('Could not save book: ' + res.status);</code></td><td>Throws an error for the caller's <code>try / catch</code> to display instead of passing an error JSON object into <code>renderBook()</code>.</td></tr>
+          <tr><td>L14</td><td><code>}</code></td><td>Closes the <code>!res.ok</code> guard.</td></tr>
+          <tr><td>L15</td><td><code>const book = await res.json();   // the 201 response: the saved book</code></td><td>Parses the <code>201 Created</code> JSON body into the newly created book object.</td></tr>
+          <tr><td>L16</td><td><code>renderBook(book);                // add it to the list already on screen</code></td><td>Updates the page DOM with the saved book immediately — no full page reload.</td></tr>
+          <tr><td>L17</td><td><code>}</code></td><td>Closes <code>addBook</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table c4-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>title, author</code></td><td>Params of addBook()</td><td>Strings read from the front-end form inputs.</td></tr>
+          <tr><td><code>'/api/books'</code></td><td>1st arg to fetch()</td><td>Relative same-origin API URL (browser automatically includes the site's session cookie).</td></tr>
+          <tr><td><code>method: 'POST'</code></td><td>fetch() option</td><td>Overrides <code>fetch</code>'s default <code>GET</code> method.</td></tr>
+          <tr><td><code>headers</code></td><td>fetch() option</td><td><code>'Content-Type': 'application/json'</code> enables Express's JSON parser on the server.</td></tr>
+          <tr><td><code>body</code></td><td>fetch() option</td><td>JSON-encoded string created by <code>JSON.stringify({ title, author })</code>.</td></tr>
+          <tr><td><code>res.status / res.ok</code></td><td>Response properties</td><td><code>res.status</code> is the numeric HTTP code (<code>401</code>, <code>201</code>, etc.); <code>res.ok</code> is <code>true</code> only for <code>200–299</code>.</td></tr>
+          <tr><td><code>book</code></td><td>Arg to renderBook()</td><td>Saved book object returned by the API, appended into the UI list.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>These two fragments are labeled sketches — they assemble the verified patterns from each week into capstone shape, the same way Section 4.2’s login route did. The patterns themselves (the REST responses, the session fields, the guard) are the ones you ran for real in each week’s demos.</p>
 
     <h3>Where every piece came from</h3>
@@ -1126,9 +1789,25 @@ To address all issues, run:
 </main>
 <script>
   WD1.ready(() => {
-    // Week 4 has no custom widgets beyond the standard components:
-    // steppers, buckets, match, order, fill, flashcards, playgrounds and quizzes
-    // are all mounted by course.js.
+    const btn = document.getElementById('c4-toggle-all');
+    if (!btn) return;
+    const boxes = () => Array.from(document.querySelectorAll('details.c4-breakdown'));
+    function sync() {
+      const list = boxes();
+      const allOpen = list.length > 0 && list.every(d => d.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Collapse all code breakdowns' : 'Expand all code breakdowns';
+    }
+    btn.addEventListener('click', () => {
+      const list = boxes();
+      const open = !list.every(d => d.open);
+      list.forEach(d => { d.open = open; });
+      sync();
+    });
+    boxes().forEach(d => d.addEventListener('toggle', (e) => {
+      if (e.target === d) sync();
+    }));
+    sync();
   });
 </script>
 </body>

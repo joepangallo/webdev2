@@ -22,6 +22,27 @@
     .stepper-stage .wk1-node.active { border-color: var(--mod); background: color-mix(in srgb, var(--mod) 12%, var(--surface)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--mod) 35%, transparent); }
     .wk1-caption { font-size: .85rem; color: var(--ink-3); margin: 14px 0 6px; }
     .wk1-err { font-family: var(--font-mono); font-size: .85rem; }
+    .wk1-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: .92rem; }
+    .wk1-toolbar p { margin: 0; color: var(--ink-2); }
+    .wk1-breakdown { border-left: 3px solid var(--mod); margin: -0.4em 0 1.35em; }
+    .reveal .wk1-breakdown { margin: .75em 0 1em; }
+    .wk1-breakdown > summary { font-size: .92rem; }
+    .wk1-breakdown h4 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
+    .wk1-breakdown h4:first-of-type { margin-top: 2px; }
+    .wk1-lines td:first-child { width: 3.6rem; white-space: nowrap; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-3); }
+    .wk1-lines td:nth-child(2) { width: 38%; }
+    .wk1-lines td:nth-child(2) code, .wk1-params td:first-child code { white-space: pre-wrap; word-break: break-word; font-size: .81rem; }
+    .wk1-params td:nth-child(2) { white-space: nowrap; font-size: .82rem; color: var(--ink-3); }
+    @media (max-width: 640px) {
+      .wk1-lines thead, .wk1-params thead { display: none; }
+      .wk1-lines tbody, .wk1-lines tr, .wk1-lines td,
+      .wk1-params tbody, .wk1-params tr, .wk1-params td { display: block; width: auto !important; }
+      .wk1-lines tr, .wk1-params tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+      .wk1-lines tr:last-child, .wk1-params tr:last-child { border-bottom: 0; }
+      .wk1-lines td, .wk1-params td { border: 0; padding: 2px 0; }
+      .wk1-params td:nth-child(2) { white-space: normal; }
+    }
   </style>
 </head>
 <body data-module="wk1">
@@ -31,17 +52,22 @@
     <p class="lede">In Web Dev I you built pages that sit in a folder and wait. This week you write the program that answers when a browser comes calling: JavaScript running on a server, first with Node alone, then with Express doing the heavy lifting.</p>
   </header>
 
-<aside class="callout listen">
-  <strong>Listen: the Week 1 audio companion</strong>
-  <p>Prefer to listen first? This episode walks through the whole week in plain language — what a server is, how Node runs JavaScript outside the browser, and how Express turns that into routes.</p>
-  <audio controls preload="metadata" src="../audio/wk1.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk1-transcript.txt">Read the episode transcript</a> (text file).</p>
-</aside>
+  <aside class="callout listen">
+    <strong>Listen: the Week 1 audio companion</strong>
+    <p>Prefer to listen first? This episode walks through the whole week in plain language — what a server is, how Node runs JavaScript outside the browser, and how Express turns that into routes.</p>
+    <audio controls preload="metadata" src="../audio/wk1.mp3"></audio>
+    <p class="small"><a href="../audio/wk1-transcript.txt">Read the episode transcript</a> (text file).</p>
+  </aside>
 
-<aside class="callout tip">
-  <strong>Stuck on setup or an error?</strong>
-  <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
-</aside>
+  <aside class="callout tip">
+    <strong>Stuck on setup or an error?</strong>
+    <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
+  </aside>
+
+  <div class="wk1-toolbar">
+    <p><strong>Every code sample on this page includes a line-by-line &amp; parameter breakdown</strong> right beneath it.</p>
+    <button type="button" class="btn small ghost" id="wk1-toggle-all" aria-expanded="false">Expand all code breakdowns</button>
+  </div>
 
 
   <!-- ===================================================== 1.1 -->
@@ -113,9 +139,29 @@ About page</div>
     <p>So "server-side logic with a JavaScript runtime" — the wording of Objective 2 for this course — simply means: <em>your JavaScript, running in Node, on the server, deciding what each response should be.</em> Same language as the browser, different toolbox, different job.</p>
 
     <p><strong>Example — Node running one line of JavaScript:</strong></p>
-    <script type="text/plain" class="code" data-lang="js" data-title="Terminal">
+    <script type="text/plain" class="code" data-lang="text" data-title="Terminal">
       node -e "console.log(2 + 2)"
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>node -e</code> one-liner</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>node -e "console.log(2 + 2)"</code></td><td>Launches the Node runtime in the terminal, evaluates the quoted JavaScript expression <code>console.log(2 + 2)</code> directly without a file, prints <code>4</code> to standard output, and exits immediately.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every flag & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>node</code></td><td>Command</td><td>Invokes the Node.js runtime executable installed on your machine.</td></tr>
+          <tr><td><code>-e</code></td><td>CLI flag (--eval)</td><td>Tells Node to execute the next argument as inline JavaScript code instead of looking for a <code>.js</code> file on disk.</td></tr>
+          <tr><td><code>"console.log(2 + 2)"</code></td><td>Code string argument</td><td>The JavaScript source code to evaluate; double quotes keep spaces and parentheses together as one shell argument.</td></tr>
+          <tr><td><code>2 + 2</code></td><td>Arg to console.log()</td><td>JavaScript expression evaluated to <code>4</code> before <code>console.log()</code> prints it.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk1-caption">Real output — captured by running this exact program (Node 26, Express 5).</p>
     <div class="output">4</div>
     <p>No browser, no page, no file — the runtime itself carried out the instruction and printed the answer. The <code>-e</code> flag tells Node "run the code in these quotes," which makes it perfect for tiny tests like this one.</p>
@@ -131,6 +177,27 @@ About page</div>
       setTimeout(() => console.log(2), 0);
       console.log(3);
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>nonblocking-order.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>console.log(1);</code></td><td>Runs synchronously right away on the main thread and prints <code>1</code>.</td></tr>
+          <tr><td>L2</td><td><code>setTimeout(() =&gt; console.log(2), 0);</code></td><td>Registers a callback with Node's timer system for a <code>0</code> ms delay and returns immediately without waiting; the callback waits in the event queue until the current synchronous script finishes.</td></tr>
+          <tr><td>L3</td><td><code>console.log(3);</code></td><td>Runs synchronously right away and prints <code>3</code>; only after this line finishes does the event loop pick up the queued callback and print <code>2</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>1 / 2 / 3</code></td><td>Args to console.log()</td><td>Numbers printed to the terminal so you can see the exact execution order (<code>1</code>, <code>3</code>, <code>2</code>).</td></tr>
+          <tr><td><code>() =&gt; console.log(2)</code></td><td>1st arg to setTimeout()</td><td>Callback function scheduled to run asynchronously once the timer expires and the call stack is empty.</td></tr>
+          <tr><td><code>0</code></td><td>2nd arg to setTimeout()</td><td>Minimum delay in milliseconds before the callback becomes eligible to run (never guarantees running before synchronous code below it).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk1-caption">Real output — captured by running this exact program (Node 26, Express 5).</p>
     <div class="output">1
 3
@@ -200,13 +267,13 @@ About page</div>
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Why Servers — the Node Runtime</strong>
-  <p>About four and a half minutes on the one idea this section lives by: why the output prints 1, 3, 2 — the single thread that never waits.</p>
-  <audio controls preload="metadata" src="../audio/wk1-why-servers.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk1-why-servers-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Why Servers — the Node Runtime</strong>
+      <p>About four and a half minutes on the one idea this section lives by: why the output prints 1, 3, 2 — the single thread that never waits.</p>
+      <audio controls preload="metadata" src="../audio/wk1-why-servers.mp3"></audio>
+      <p class="small"><a href="../audio/wk1-why-servers-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: why servers?">
+    <div class="quiz" data-title="Check your understanding: why servers?">
       <script type="application/json">
       [
         {"q": "What makes a page **dynamic** rather than static?", "shuffle": true, "choices": ["It contains JavaScript in the browser", "A program builds the response when each request arrives, so it can differ per visitor", "It is stored on a server instead of a laptop", "It uses a database-shaped file name"], "answer": 1, "explain": "Dynamic means the answer is computed at request time. A static file was finished before anyone asked and is identical for every visitor."},
@@ -233,6 +300,29 @@ About page</div>
       console.log(`Role: ${role}`);
       console.log(`2 + 3 = ${2 + 3}`);
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>node-hello.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const name = 'Ada';</code></td><td>Declares a constant variable <code>name</code> holding the string <code>'Ada'</code>.</td></tr>
+          <tr><td>L2</td><td><code>const role = 'web developer';</code></td><td>Declares a constant variable <code>role</code> holding the string <code>'web developer'</code>.</td></tr>
+          <tr><td>L4</td><td><code>console.log(`Hello, ${name}!`);</code></td><td>Uses a template literal (backticks) to interpolate <code>name</code> and prints <code>Hello, Ada!</code> to the terminal.</td></tr>
+          <tr><td>L5</td><td><code>console.log(`Role: ${role}`);</code></td><td>Interpolates <code>role</code> and prints <code>Role: web developer</code>.</td></tr>
+          <tr><td>L6</td><td><code>console.log(`2 + 3 = ${2 + 3}`);</code></td><td>Evaluates the arithmetic expression <code>2 + 3</code> inside <code>${...}</code> and prints <code>2 + 3 = 5</code>; because nothing keeps the event loop open, Node then exits.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & placeholder</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>`...`</code></td><td>Template literal</td><td>Backtick-delimited string that evaluates embedded JavaScript expressions inside <code>${...}</code>.</td></tr>
+          <tr><td><code>${name} / ${role}</code></td><td>Interpolation placeholders</td><td>Replaced at runtime with the string values of <code>name</code> and <code>role</code>.</td></tr>
+          <tr><td><code>${2 + 3}</code></td><td>Expression placeholder</td><td>Any valid JavaScript expression works inside <code>${...}</code> — here it computes <code>5</code> and converts it to text.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Run it with <code>node node-hello.js</code> and this is what comes back:</p>
     <p class="wk1-caption">Real output — captured by running this exact program (Node 26, Express 5).</p>
@@ -266,6 +356,46 @@ Role: web developer
         console.log('Server listening on http://localhost:3000');
       });
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>http-server.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const http = require('http');</code></td><td>Loads Node's built-in <code>http</code> core module (no <code>npm install</code> needed).</td></tr>
+          <tr><td>L3</td><td><code>const server = http.createServer((req, res) =&gt; {</code></td><td>Creates an HTTP server instance and registers a request listener function that Node invokes once for every incoming HTTP request.</td></tr>
+          <tr><td>L4</td><td><code>if (req.url === '/') {</code></td><td>Checks whether the requested URL path is the site root <code>/</code>.</td></tr>
+          <tr><td>L5</td><td><code>res.writeHead(200, { 'Content-Type': 'text/plain' });</code></td><td>Writes the HTTP status code <code>200 OK</code> and sets the <code>Content-Type</code> response header to plain text.</td></tr>
+          <tr><td>L6</td><td><code>res.end('Home page');</code></td><td>Sends the response body <code>'Home page'</code> and finishes the response so the browser stops waiting.</td></tr>
+          <tr><td>L7</td><td><code>} else if (req.url === '/about') {</code></td><td>Otherwise checks whether the requested path is exactly <code>/about</code>.</td></tr>
+          <tr><td>L8</td><td><code>res.writeHead(200, { 'Content-Type': 'text/plain' });</code></td><td>Sets status <code>200 OK</code> and plain-text content type for the about page.</td></tr>
+          <tr><td>L9</td><td><code>res.end('About page');</code></td><td>Sends <code>'About page'</code> and closes this response.</td></tr>
+          <tr><td>L10</td><td><code>} else {</code></td><td>Fallback branch for any path that did not match <code>/</code> or <code>/about</code>.</td></tr>
+          <tr><td>L11</td><td><code>res.writeHead(404, { 'Content-Type': 'text/plain' });</code></td><td>Sets HTTP status <code>404 Not Found</code> so clients know no resource exists at this path.</td></tr>
+          <tr><td>L12</td><td><code>res.end('Page not found');</code></td><td>Sends the 404 body text and finishes the response.</td></tr>
+          <tr><td>L13</td><td><code>}</code></td><td>Closes the <code>if / else if / else</code> chain.</td></tr>
+          <tr><td>L14</td><td><code>});</code></td><td>Closes the request handler callback and the <code>http.createServer()</code> call.</td></tr>
+          <tr><td>L16</td><td><code>server.listen(3000, () =&gt; {</code></td><td>Binds the server to TCP port <code>3000</code> and keeps the Node process alive waiting for connections.</td></tr>
+          <tr><td>L17</td><td><code>console.log('Server listening on http://localhost:3000');</code></td><td>Runs once the port is successfully opened, printing the address where you can reach the server.</td></tr>
+          <tr><td>L18</td><td><code>});</code></td><td>Closes the startup callback and the <code>server.listen()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'http'</code></td><td>Arg to require()</td><td>Name of Node's built-in core HTTP module (no leading <code>./</code>, because it ships with Node itself).</td></tr>
+          <tr><td><code>(req, res) =&gt; { ... }</code></td><td>Arg to http.createServer()</td><td>Request listener called on every incoming HTTP request.</td></tr>
+          <tr><td><code>req</code></td><td>1st handler parameter</td><td><code>http.IncomingMessage</code> representing the client's request — <code>req.url</code> holds the path (such as <code>'/'</code> or <code>'/about'</code>) and <code>req.method</code> holds the verb.</td></tr>
+          <tr><td><code>res</code></td><td>2nd handler parameter</td><td><code>http.ServerResponse</code> used to write status codes, headers, and body bytes back to the client.</td></tr>
+          <tr><td><code>200 / 404</code></td><td>1st arg to res.writeHead()</td><td>HTTP status code: <code>200</code> means OK, <code>404</code> means Not Found.</td></tr>
+          <tr><td><code>{ 'Content-Type': 'text/plain' }</code></td><td>2nd arg to res.writeHead()</td><td>Headers object telling the browser to display the body as plain text rather than parsing HTML.</td></tr>
+          <tr><td><code>'Home page' / 'About page' / 'Page not found'</code></td><td>Arg to res.end()</td><td>Final chunk of response body text sent before closing the HTTP response.</td></tr>
+          <tr><td><code>3000</code></td><td>1st arg to server.listen()</td><td>Local port number the server binds to.</td></tr>
+          <tr><td><code>() =&gt; { console.log(...); }</code></td><td>2nd arg to server.listen()</td><td>Callback invoked once Node starts listening on port 3000.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Start it with <code>node http-server.js</code>. Unlike <code>node-hello.js</code>, it does not exit — it prints one line and then waits, listening. Now ask it for pages. The commands below use <code>curl</code>, a terminal tool that acts like a tiny browser: it sends an HTTP request and shows you the raw response, with no rendering.</p>
 
@@ -315,7 +445,7 @@ Server listening on http://localhost:3000</div>
           <tr><th scope="row"><code>80</code></th><td>Plain HTTP on the public web</td><td>The default: <code>http://</code> addresses quietly mean port 80, so it is never written out.</td></tr>
           <tr><th scope="row"><code>443</code></th><td>HTTPS — HTTP with encryption</td><td>The default for <code>https://</code>. Real sites live here.</td></tr>
           <tr><th scope="row"><code>3000</code></th><td>Nothing official — a common development choice</td><td>High enough to avoid the reserved low ports, easy to type and remember. Every example in this course uses it, so <code>http://localhost:3000</code> will become muscle memory.</td></tr>
-          <tr><th scope="row"><code>5173</code></th><td>The Vite dev server — your Vue front end in Week 2</td><td>Your page and your API will live on different ports, which is exactly why Week 2 needs CORS.</td></tr>
+          <tr><th scope="row"><code>5173</code></th><td>The Vite dev server (a common front-end development port)</td><td>When a front end runs here while an API runs on 3000, the two ports count as different origins — which is why Week 2 introduces CORS.</td></tr>
           <tr><th scope="row"><code>3306</code></th><td>MySQL</td><td>Week 3: your Node app connects here when it talks to a MySQL database.</td></tr>
           <tr><th scope="row"><code>27017</code></th><td>MongoDB</td><td>Week 3: the MongoDB server listens here — a connection error naming this port almost always means the database is not running.</td></tr>
         </tbody>
@@ -384,6 +514,37 @@ console.log('/missing -> ' + respond('/missing'));
       ]
       </script>
     </div>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: URL-to-response mapping playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L2</td><td><code>// This function copies what the raw http server does: ...</code></td><td>Comments connecting this pure JavaScript function to the routing logic inside <code>http-server.js</code>.</td></tr>
+          <tr><td>L3</td><td><code>function respond(path) {</code></td><td>Defines a helper function that takes a URL path string and returns the matching response text.</td></tr>
+          <tr><td>L4</td><td><code>if (path === '/') {</code></td><td>Tests whether <code>path</code> strictly equals the home route <code>'/'</code>.</td></tr>
+          <tr><td>L5</td><td><code>return 'Home page';</code></td><td>Returns <code>'Home page'</code> immediately and exits the function.</td></tr>
+          <tr><td>L6</td><td><code>}</code></td><td>Closes the first <code>if</code> block.</td></tr>
+          <tr><td>L7</td><td><code>if (path === '/about') {</code></td><td>Tests whether <code>path</code> strictly equals <code>'/about'</code>.</td></tr>
+          <tr><td>L8</td><td><code>return 'About page';</code></td><td>Returns <code>'About page'</code> immediately.</td></tr>
+          <tr><td>L9</td><td><code>}</code></td><td>Closes the second <code>if</code> block.</td></tr>
+          <tr><td>L10</td><td><code>return 'Page not found';</code></td><td>Fallback return when no earlier <code>if</code> matched — equivalent to the <code>404</code> <code>else</code> branch in <code>http-server.js</code>.</td></tr>
+          <tr><td>L11</td><td><code>}</code></td><td>Closes the <code>respond</code> function.</td></tr>
+          <tr><td>L13</td><td><code>console.log('/ -&gt; ' + respond('/'));</code></td><td>Calls <code>respond('/')</code> and logs <code>/ -> Home page</code>.</td></tr>
+          <tr><td>L14</td><td><code>console.log('/about -&gt; ' + respond('/about'));</code></td><td>Calls <code>respond('/about')</code> and logs <code>/about -> About page</code>.</td></tr>
+          <tr><td>L15</td><td><code>console.log('/missing -&gt; ' + respond('/missing'));</code></td><td>Calls <code>respond('/missing')</code> and logs <code>/missing -> Page not found</code>.</td></tr>
+          <tr><td>L17</td><td><code>// Try it: add a new path, like '/contact', and log its response too.</code></td><td>Prompt inviting you to extend the router with another <code>if</code> branch.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>path</code></td><td>Param of respond()</td><td>String simulating <code>req.url</code> from a real HTTP request (e.g., <code>'/'</code>, <code>'/about'</code>, <code>'/missing'</code>).</td></tr>
+          <tr><td><code>'/' / '/about' / '/missing'</code></td><td>Args passed to respond()</td><td>Sample paths tested against the routing branches.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <div class="fill" data-title="Complete the server's key lines" data-explain="`require` loads the module, `createServer` builds the server, `writeHead` sends the status and headers, `end` sends the body and finishes, and `listen` opens the port.">
       <script type="text/plain">
@@ -420,9 +581,27 @@ server.[[listen]](3000);
     <h3>Starting a project: npm init</h3>
     <p>Every Node project keeps its identity card in one file: <code>package.json</code>. It records the project's name, its starting file, handy command shortcuts, and — most importantly — exactly which packages the project depends on. You create it by running this command in your project folder and answering a few questions (pressing Enter accepts each suggested default):</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="Terminal">
+    <script type="text/plain" class="code" data-lang="text" data-title="Terminal">
       npm init
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>npm init</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>npm init</code></td><td>Starts npm's interactive project wizard, prompting you for package name, version, description, entry point (<code>main</code>), and scripts, then writes a new <code>package.json</code> in the current folder.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every command & subcommand</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm</code></td><td>CLI command</td><td>The Node Package Manager command-line tool installed alongside Node.</td></tr>
+          <tr><td><code>init</code></td><td>Subcommand</td><td>Initializes a new Node project by generating <code>package.json</code> (add <code>-y</code> to accept every default without prompts).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Most people answer those questions once, learn the file by heart, and afterwards write it by hand or accept all the defaults with <code>npm init -y</code>. Here is the file you will complete in the activity below — it describes a small server project:</p>
 
@@ -446,9 +625,28 @@ server.[[listen]](3000);
     <h3>Installing a package: npm install</h3>
     <p>One command does three jobs at once:</p>
 
-    <script type="text/plain" class="code" data-lang="js" data-title="Terminal">
+    <script type="text/plain" class="code" data-lang="text" data-title="Terminal">
       npm install express
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>npm install express</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>npm install express</code></td><td>Downloads the <code>express</code> package (and its sub-dependencies) from the npm registry into <code>node_modules/</code>, records it under <code>"dependencies"</code> in <code>package.json</code>, and updates <code>package-lock.json</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every command & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>npm</code></td><td>CLI command</td><td>The Node Package Manager executable.</td></tr>
+          <tr><td><code>install</code></td><td>Subcommand</td><td>Downloads and links packages; can be shortened to <code>npm i</code>. Run with no package name to rebuild <code>node_modules/</code> from <code>package.json</code>.</td></tr>
+          <tr><td><code>express</code></td><td>Package name argument</td><td>Registry name of the Express web framework; saved under <code>dependencies</code> by default (add <code>--save-dev</code> for dev-only tools).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <ul>
       <li><strong>It downloads the package</strong> (and every package <em>that</em> package needs) from the registry into a new folder in your project called <code>node_modules</code>. Express lands at <code>node_modules/express</code>, and your code loads it with <code>require('express')</code> — no path needed, Node knows to look in <code>node_modules</code>.</li>
@@ -475,7 +673,7 @@ server.[[listen]](3000);
     <p>The practical test: <em>if this package vanished on the day your site goes live, would visitors notice?</em> If yes, it is a dependency. If only you would notice, it is a devDependency.</p>
 
     <p><strong>Example — both lists in one project's package.json:</strong></p>
-    <script type="text/plain" class="code" data-lang="js" data-title="package.json (excerpt)">
+    <script type="text/plain" class="code" data-lang="json" data-title="package.json (excerpt)">
       {
         "dependencies": {
           "express": "^5.3.0"
@@ -485,6 +683,32 @@ server.[[listen]](3000);
         }
       }
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>package.json</code> dependencies excerpt</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>{</code></td><td>Opens the root JSON object of <code>package.json</code>.</td></tr>
+          <tr><td>L2</td><td><code>"dependencies": {</code></td><td>Starts the map of runtime packages required when your server runs in production.</td></tr>
+          <tr><td>L3</td><td><code>"express": "^5.3.0"</code></td><td>Declares a runtime dependency on Express version <code>5.3.0</code> or any compatible newer <code>5.x.x</code> release.</td></tr>
+          <tr><td>L4</td><td><code>},</code></td><td>Closes <code>"dependencies"</code>; the comma separates it from the next top-level JSON key.</td></tr>
+          <tr><td>L5</td><td><code>"devDependencies": {</code></td><td>Starts the map of developer-only tools used locally during development and never imported by production code.</td></tr>
+          <tr><td>L6</td><td><code>"nodemon": "^3.1.0"</code></td><td>Declares a dev-only dependency on <code>nodemon</code> (auto-restarts the server on file saves) at version <code>3.1.0</code> or newer <code>3.x.x</code>.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes <code>"devDependencies"</code> (no trailing comma — JSON forbids trailing commas).</td></tr>
+          <tr><td>L8</td><td><code>}</code></td><td>Closes the root JSON object.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every key & version specifier</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>"dependencies"</code></td><td>JSON key</td><td>Packages loaded by your running app (via <code>require()</code> / <code>import</code>); missing one breaks the live site.</td></tr>
+          <tr><td><code>"devDependencies"</code></td><td>JSON key</td><td>Tools used only while writing or testing code (installed with <code>npm install --save-dev</code>).</td></tr>
+          <tr><td><code>"^5.3.0" / "^3.1.0"</code></td><td>Semver caret ranges</td><td>The <code>^</code> allows automatic MINOR and PATCH upgrades (e.g., <code>5.4.2</code>) while blocking breaking MAJOR upgrades (<code>6.0.0</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Trace the two packages. <code>express</code> sits in <code>dependencies</code> because your server code loads it with <code>require('express')</code> every time it runs — a visitor-facing program breaks without it. <code>nodemon</code> sits in <code>devDependencies</code> because nothing in your running code ever loads it; it is a tool for you, the developer, and Section 1.6 shows what it does.</p>
 
     <h3>Version numbers: semantic versioning</h3>
@@ -581,6 +805,37 @@ server.[[listen]](3000);
         console.log('Server listening on http://localhost:3000');
       });
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>express-hello.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads the Express factory function from <code>node_modules/express</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Calls the factory to create a new Express application instance that holds your routes and middleware.</td></tr>
+          <tr><td>L4</td><td><code>app.get('/', (req, res) =&gt; {</code></td><td>Registers a route handler for HTTP <code>GET</code> requests to the root path <code>/</code>.</td></tr>
+          <tr><td>L5</td><td><code>res.send('Hello from Express!');</code></td><td>Sends status <code>200</code>, infers an appropriate <code>Content-Type</code> header, writes the body string, and finishes the response in one call.</td></tr>
+          <tr><td>L6</td><td><code>});</code></td><td>Closes the <code>/</code> route handler and <code>app.get()</code> call.</td></tr>
+          <tr><td>L8</td><td><code>app.get('/about', (req, res) =&gt; {</code></td><td>Registers a second <code>GET</code> route handler for the path <code>/about</code>.</td></tr>
+          <tr><td>L9</td><td><code>res.send('About this site');</code></td><td>Sends <code>'About this site'</code> with status <code>200</code> and ends the response.</td></tr>
+          <tr><td>L10</td><td><code>});</code></td><td>Closes the <code>/about</code> route handler and <code>app.get()</code> call.</td></tr>
+          <tr><td>L12</td><td><code>app.listen(3000, () =&gt; {</code></td><td>Creates an underlying Node HTTP server and starts listening on port <code>3000</code> (unmatched paths automatically receive a 404).</td></tr>
+          <tr><td>L13</td><td><code>console.log('Server listening on http://localhost:3000');</code></td><td>Logs the server's local address once listening begins.</td></tr>
+          <tr><td>L14</td><td><code>});</code></td><td>Closes the startup callback and <code>app.listen()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'express'</code></td><td>Arg to require()</td><td>Package name resolved inside <code>node_modules</code>.</td></tr>
+          <tr><td><code>'/' / '/about'</code></td><td>1st arg to app.get()</td><td>Exact URL paths matched only for HTTP <code>GET</code> requests.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Express-enhanced Request and Response objects — <code>res.send()</code> replaces raw <code>writeHead()</code> + <code>end()</code>.</td></tr>
+          <tr><td><code>'Hello from Express!' / 'About this site'</code></td><td>Arg to res.send()</td><td>Response body string (passing an object instead sends JSON automatically).</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number to listen on and callback executed once the server is bound.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p class="wk1-caption">Real output — captured by running this exact program (Node 26, Express 5).</p>
     <div class="output">$ curl http://localhost:3000/
@@ -716,6 +971,38 @@ What Express hands your handler as req.query:
         console.log('Listening on port 3000');
       });
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>express-post.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Creates the Express application instance.</td></tr>
+          <tr><td>L4</td><td><code>app.use(express.urlencoded({ extended: true }));</code></td><td>Mounts Express's built-in URL-encoded form parser middleware so HTML form submissions (<code>application/x-www-form-urlencoded</code>) populate <code>req.body</code>.</td></tr>
+          <tr><td>L5</td><td><code>app.use(express.json());</code></td><td>Mounts Express's built-in JSON body parser middleware so <code>application/json</code> request bodies also populate <code>req.body</code>.</td></tr>
+          <tr><td>L7</td><td><code>app.post('/signup', (req, res) =&gt; {</code></td><td>Registers a route that answers only HTTP <code>POST</code> requests to <code>/signup</code>.</td></tr>
+          <tr><td>L8</td><td><code>res.json({ received: req.body });</code></td><td>Serializes <code>{ received: req.body }</code> as JSON, sets <code>Content-Type: application/json</code>, and sends it with status <code>200</code>.</td></tr>
+          <tr><td>L9</td><td><code>});</code></td><td>Closes the POST handler and <code>app.post()</code> call.</td></tr>
+          <tr><td>L11</td><td><code>app.listen(3000, () =&gt; {</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+          <tr><td>L12</td><td><code>console.log('Listening on port 3000');</code></td><td>Logs startup confirmation to the server terminal.</td></tr>
+          <tr><td>L13</td><td><code>});</code></td><td>Closes the startup callback and <code>app.listen()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & option</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>express.urlencoded({ extended: true })</code></td><td>Arg to app.use()</td><td>Middleware that parses form-encoded bodies like <code>name=Ada&amp;plan=free</code> into plain JS objects on <code>req.body</code>.</td></tr>
+          <tr><td><code>extended: true</code></td><td>Option to express.urlencoded()</td><td>Uses the rich <code>qs</code> parser (supports nested objects and arrays in form keys); <code>false</code> uses Node's simpler flat parser.</td></tr>
+          <tr><td><code>express.json()</code></td><td>Arg to app.use()</td><td>Middleware that parses raw JSON request bodies into JS objects on <code>req.body</code> (without these two lines, <code>req.body</code> is <code>undefined</code> in Express 5).</td></tr>
+          <tr><td><code>'/signup'</code></td><td>1st arg to app.post()</td><td>Route path that accepts POST submissions.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Request (<code>req.body</code> holds the parsed payload) and Response (<code>res.json()</code> sends JSON).</td></tr>
+          <tr><td><code>{ received: req.body }</code></td><td>Arg to res.json()</td><td>JavaScript object converted to JSON text and sent back to the client.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Read the handler closely, because it is the pattern for the rest of the course. <code>app.post</code> registers a route for POST requests — a GET to <code>/signup</code> would <em>not</em> match it. The handler takes whatever the translators put in <code>req.body</code> and answers with <code>res.json</code>, which sends an object back as JSON. Now watch the same route answer both kinds of client:</p>
 
@@ -736,7 +1023,7 @@ title=Dune&amp;author=Frank+Herbert
 req.body after express.urlencoded has translated it:
 { title: 'Dune', author: 'Frank Herbert' }</div>
     <p>The <code>+</code> in the body is an encoded space — the same encoding you met in query strings — so <code>Frank+Herbert</code> reaches your code as <code>Frank Herbert</code>. The pairs split on <code>&amp;</code>, each name becomes a property, and your handler reads <code>req.body.title</code> and <code>req.body.author</code> without ever touching the raw text.</p>
-    <p><code>express.urlencoded()</code> is middleware; s2-3 explains where it comes from. Without it, <code>req.body</code> is undefined in Express 5.</p>
+    <p><code>express.urlencoded()</code> is middleware; <a href="../wk2/index.html#s2-3">Section 2.3</a> explains where it comes from. Without it, <code>req.body</code> is undefined in Express 5.</p>
 
     <aside class="callout warn">
       <strong>req.body is untrusted mail</strong>
@@ -781,6 +1068,45 @@ request this form would send to the server in express-post.js.</p></textarea>
       ]
       </script>
     </div>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: HTML signup form playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>&lt;h1&gt;Sign up&lt;/h1&gt;</code></td><td>Top-level heading shown above the form.</td></tr>
+          <tr><td>L2</td><td><code>&lt;form method="post" action="/signup"&gt;</code></td><td>Opens an HTML form that sends its fields in an HTTP <code>POST</code> request body to the path <code>/signup</code>.</td></tr>
+          <tr><td>L3</td><td><code>&lt;p&gt;</code></td><td>Paragraph wrapper grouping the first form field for vertical spacing.</td></tr>
+          <tr><td>L4</td><td><code>&lt;label&gt;Your name</code></td><td>Accessible label wrapping its input so clicking the text focuses the box.</td></tr>
+          <tr><td>L5</td><td><code>&lt;input type="text" name="name" value="Ada"&gt;</code></td><td>Text box named <code>name</code> pre-filled with <code>Ada</code> — submits <code>name=Ada</code>.</td></tr>
+          <tr><td>L6–L7</td><td><code>&lt;/label&gt; / &lt;/p&gt;</code></td><td>Closes the label and paragraph for the name field.</td></tr>
+          <tr><td>L8–L9</td><td><code>&lt;p&gt; / &lt;label&gt;Plan</code></td><td>Opens the paragraph and label for the plan dropdown.</td></tr>
+          <tr><td>L10</td><td><code>&lt;select name="plan"&gt;</code></td><td>Dropdown menu named <code>plan</code> whose selected option's <code>value</code> is sent as <code>plan=...</code>.</td></tr>
+          <tr><td>L11</td><td><code>&lt;option value="free" selected&gt;Free&lt;/option&gt;</code></td><td>Default selected option — sends <code>free</code> (not the display text <code>Free</code>).</td></tr>
+          <tr><td>L12</td><td><code>&lt;option value="pro"&gt;Pro&lt;/option&gt;</code></td><td>Second option — sends <code>pro</code> if chosen.</td></tr>
+          <tr><td>L13–L15</td><td><code>&lt;/select&gt; / &lt;/label&gt; / &lt;/p&gt;</code></td><td>Closes the dropdown, its label, and its paragraph.</td></tr>
+          <tr><td>L16–L17</td><td><code>&lt;p&gt; / &lt;label&gt;Coupon code</code></td><td>Opens the paragraph and label for the coupon field.</td></tr>
+          <tr><td>L18</td><td><code>&lt;input type="text" value="SAVE10"&gt;</code></td><td>Deliberately lacks a <code>name</code> attribute — the browser skips unnamed inputs on submit, so <code>SAVE10</code> never reaches the server until you add <code>name="coupon"</code>.</td></tr>
+          <tr><td>L19–L20</td><td><code>&lt;/label&gt; / &lt;/p&gt;</code></td><td>Closes the coupon label and paragraph.</td></tr>
+          <tr><td>L21</td><td><code>&lt;button type="submit"&gt;Sign up&lt;/button&gt;</code></td><td>Submit button that packs all named controls and triggers the form's POST submission.</td></tr>
+          <tr><td>L22</td><td><code>&lt;/form&gt;</code></td><td>Closes the form element.</td></tr>
+          <tr><td>L23–L24</td><td><code>&lt;p&gt;Press &lt;strong&gt;Sign up&lt;/strong&gt; and read the report: ...</code></td><td>Instructions explaining what the playground's request preview shows when you submit.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every HTML attribute & what it does</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>method="post"</code></td><td>Attribute on <form></td><td>Tells the browser to send an HTTP <code>POST</code> with fields in the request body instead of a <code>GET</code> query string.</td></tr>
+          <tr><td><code>action="/signup"</code></td><td>Attribute on <form></td><td>Destination URL path on the server — matches <code>app.post('/signup', ...)</code> in <code>express-post.js</code>.</td></tr>
+          <tr><td><code>type="text"</code></td><td>Attribute on <input></td><td>Renders a single-line plain-text input box.</td></tr>
+          <tr><td><code>name="name" / name="plan"</code></td><td>Attribute on <input>/<select></td><td>The key name used in the submitted <code>key=value</code> body pair and therefore the property name on <code>req.body</code>. Omitting <code>name</code> excludes the control completely.</td></tr>
+          <tr><td><code>value="Ada" / value="free" / value="pro" / value="SAVE10"</code></td><td>Attribute on <input>/<option></td><td>The initial or option value transmitted to the server when submitted.</td></tr>
+          <tr><td><code>selected</code></td><td>Boolean attribute on <option></td><td>Marks <code>Free</code> as the initially chosen dropdown item.</td></tr>
+          <tr><td><code>type="submit"</code></td><td>Attribute on <button></td><td>Makes clicking the button (or pressing Enter in a field) submit the enclosing <code>&lt;form&gt;</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <p>Connect the dots: the body that report shows you — <code>name=Ada&amp;plan=free</code> — is character-for-character the body in the first curl command above, and it produces the first verified output. A browser form and curl are just two different clients packing the same envelope.</p>
 
@@ -801,18 +1127,18 @@ request this form would send to the server in express-post.js.</p></textarea>
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: GET and POST Handling</strong>
-  <p>About four minutes on where submitted data actually rides, and the missing-translator bug that leaves the body undefined.</p>
-  <audio controls preload="metadata" src="../audio/wk1-get-post.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk1-get-post-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: GET and POST Handling</strong>
+      <p>About four minutes on where submitted data actually rides, and the missing-translator bug that leaves the body undefined.</p>
+      <audio controls preload="metadata" src="../audio/wk1-get-post.mp3"></audio>
+      <p class="small"><a href="../audio/wk1-get-post-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: GET and POST">
+    <div class="quiz" data-title="Check your understanding: GET and POST">
       <script type="application/json">
       [
         {"q": "Which request is the right tool for submitting a new password?", "shuffle": true, "choices": ["GET, with the password in the query string", "POST, with the password in the request body", "GET, because forms always use GET", "Either — they are identical"], "answer": 1, "explain": "Query strings are visible in the address bar, history and logs. Secrets travel in a POST body, never in a URL."},
         {"q": "In `http://localhost:3000/search?q=express+tips&amp;page=2`, the query string is…", "shuffle": true, "choices": ["`/search`", "`q=express tips&amp;page=2` (written in the address as `q=express+tips&amp;page=2`)", "`localhost:3000`", "There is no query string"], "answer": 1, "explain": "The query string is everything after the `?`: `name=value` pairs joined by `&`. A space inside a value is written as `+`."},
-        {"q": "Your POST handler prints `req.body` and it is empty, even though the form was filled in. The most likely cause is…", "shuffle": true, "choices": ["The server needs restarting every hour", "The body translators — `express.urlencoded()` / `express.json()` — were never switched on with `app.use`", "POST bodies are always empty", "The port number is too low"], "answer": 1, "explain": "Without a translator, Express does not parse the raw body text into an object, so `req.body` stays empty. This is the classic first-POST bug."},
+        {"q": "Your POST handler prints `req.body` and it is `undefined`, even though the form was filled in. The most likely cause is…", "shuffle": true, "choices": ["The server needs restarting every hour", "The body translators — `express.urlencoded()` / `express.json()` — were never switched on with `app.use`", "POST bodies are always undefined", "The port number is too low"], "answer": 1, "explain": "Without a translator, Express 5 does not parse the raw body text into an object, so `req.body` stays `undefined`. This is the classic first-POST bug."},
         {"q": "A form control has an `id` but no `name`. What reaches the server when the form is submitted?", "shuffle": true, "choices": ["The value, labeled by its `id`", "Nothing — controls without a `name` are never sent", "The value, with an empty label", "The whole HTML of the control"], "answer": 1, "explain": "The browser packs controls by `name` only. An unnamed control is silently left out — the playground's report warns you about exactly this."},
         {"q": "True or false: `app.post('/signup', ...)` will also answer a GET request for `/signup`.", "answer": false, "explain": "A route matches on method *and* path. `app.post` only answers POST. A GET to the same path falls through to the 404 handler unless you register a GET route too."}
       ]
@@ -838,6 +1164,25 @@ request this form would send to the server in express-post.js.</p></textarea>
       const account = undefined;
       console.log(account.balance);
     </script>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>account.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const account = undefined;</code></td><td>Explicitly assigns <code>undefined</code> to <code>account</code>, simulating a missing lookup or unparsed object.</td></tr>
+          <tr><td>L2</td><td><code>console.log(account.balance);</code></td><td>Tries to read property <code>.balance</code> off <code>undefined</code>, immediately throwing <code>TypeError: Cannot read properties of undefined (reading 'balance')</code> at line 2, column 21.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every expression & value</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>undefined</code></td><td>Primitive value</td><td>Represents the absence of a value; unlike objects, it has no properties, so dot-access throws a <code>TypeError</code>.</td></tr>
+          <tr><td><code>account.balance</code></td><td>Arg to console.log()</td><td>Evaluated <em>before</em> <code>console.log</code> can even run — JavaScript throws during property lookup.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk1-caption">Real output — captured by running this exact program (Node 26).</p>
     <div class="output">account.js:2
 console.log(account.balance);
@@ -858,7 +1203,30 @@ TypeError: Cannot read properties of undefined (reading 'balance')
         res.json({ received: req.body });
       });
     </script>
-    <p>That one line settles the Section 1.5 mystery in seconds: if the terminal shows <code>Body received: {}</code>, your translators are missing; if it shows your data, the bug is somewhere after this line.</p>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>console.log</code> debugging handler</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.post('/signup', (req, res) =&gt; {</code></td><td>Registers the <code>POST /signup</code> route handler.</td></tr>
+          <tr><td>L2</td><td><code>console.log('Body received:', req.body);</code></td><td>Prints a label plus the actual value of <code>req.body</code> in the server terminal (shows <code>undefined</code> if body-parsing middleware is missing, or the parsed object if working).</td></tr>
+          <tr><td>L3</td><td><code>res.json({ received: req.body });</code></td><td>Sends the received body back as JSON so the client also sees what arrived.</td></tr>
+          <tr><td>L4</td><td><code>});</code></td><td>Closes the handler and <code>app.post()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/signup'</code></td><td>1st arg to app.post()</td><td>Route path handling POST signup requests.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Request object (carrying <code>req.body</code>) and Response object (<code>res.json()</code>).</td></tr>
+          <tr><td><code>'Body received:', req.body</code></td><td>Args to console.log()</td><td>Multiple comma-separated arguments print side by side with a space, and Node formats objects readably instead of turning them into <code>[object Object]</code>.</td></tr>
+          <tr><td><code>{ received: req.body }</code></td><td>Arg to res.json()</td><td>JSON response payload echoing what the server parsed.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <p>That one line settles the Section 1.5 mystery in seconds: if the terminal shows <code>Body received: undefined</code>, your translators are missing; if it shows your data, the bug is somewhere after this line.</p>
 
     <p><strong>Example — the flashlight off, then on:</strong></p>
     <div class="output">Without the log line, a visitor submits the signup form and the server terminal shows:
@@ -884,6 +1252,32 @@ Body received: { name: 'Ada', plan: 'free' }</div>
         console.log('Server listening on http://localhost:3000');
       });
       </script>
+      <details class="reveal wk1-breakdown">
+        <summary>Line-by-line &amp; parameter breakdown: checked <code>app.listen()</code> callback</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.listen(3000, (err) =&gt; {</code></td><td>Starts Express listening on port <code>3000</code> and accepts an optional <code>err</code> parameter in Express 5's listen callback.</td></tr>
+          <tr><td>L2</td><td><code>if (err) {</code></td><td>Checks whether binding to port <code>3000</code> failed (for example with <code>EADDRINUSE</code> because another server already holds that port).</td></tr>
+          <tr><td>L3</td><td><code>console.error(err);</code></td><td>Prints the full error object and stack trace to standard error (<code>stderr</code>) so the failure is never hidden.</td></tr>
+          <tr><td>L4</td><td><code>process.exit(1);</code></td><td>Exits the Node process immediately with non-zero status code <code>1</code> to signal failure instead of continuing.</td></tr>
+          <tr><td>L5</td><td><code>}</code></td><td>Closes the error guard; execution only reaches line 6 if binding succeeded.</td></tr>
+          <tr><td>L6</td><td><code>console.log('Server listening on http://localhost:3000');</code></td><td>Logs the startup URL only after confirming no startup error occurred.</td></tr>
+          <tr><td>L7</td><td><code>});</code></td><td>Closes the callback and the <code>app.listen()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>3000</code></td><td>1st arg to app.listen()</td><td>TCP port number the server tries to claim.</td></tr>
+          <tr><td><code>err</code></td><td>Callback parameter</td><td>In Express 5, holds the startup <code>Error</code> (e.g. <code>EADDRINUSE</code>) if listening failed, or <code>undefined</code> if listening succeeded.</td></tr>
+          <tr><td><code>err</code></td><td>Arg to console.error()</td><td>Error object printed to <code>stderr</code>.</td></tr>
+          <tr><td><code>1</code></td><td>Arg to process.exit()</td><td>Process exit code: <code>0</code> means clean success, any non-zero code (conventionally <code>1</code>) means the process ended because of an error.</td></tr>
+        </tbody>
+      </table></div>
+      </details>
       <p>That pattern checks <code>err</code> first: if starting failed, it prints the real error and exits on purpose, instead of printing a success message for a server that never started.</p>
       <p><strong>The fix:</strong> find the old server and stop it (click its terminal, press Ctrl+C). Do not "fix" it by randomly changing ports — you will end up with three servers running three different versions of your code, answering on three ports, and no idea which one the browser is talking to. One server, one port, stopped and started deliberately.</p>
     </details>
@@ -958,6 +1352,45 @@ console.log('The program kept running.');</textarea>
       ]
       </script>
     </div>
+    <details class="reveal wk1-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>try / catch</code> &amp; <code>throw</code> playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk1-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// greet() refuses to run without a name: it throws an error.</code></td><td>Comment explaining the defensive precondition enforced by <code>greet()</code>.</td></tr>
+          <tr><td>L2</td><td><code>function greet(name) {</code></td><td>Declares <code>greet</code> accepting one <code>name</code> argument.</td></tr>
+          <tr><td>L3</td><td><code>if (!name) {</code></td><td>Checks whether <code>name</code> is falsy (empty string <code>''</code>, <code>null</code>, or <code>undefined</code>).</td></tr>
+          <tr><td>L4</td><td><code>throw new Error('A name is required');</code></td><td>Creates an <code>Error</code> object with a clear message and immediately aborts <code>greet()</code>, jumping to the nearest enclosing <code>catch</code> block.</td></tr>
+          <tr><td>L5</td><td><code>}</code></td><td>Closes the validation <code>if</code> block.</td></tr>
+          <tr><td>L6</td><td><code>return 'Hello, ' + name + '!';</code></td><td>Runs only when <code>name</code> is truthy, returning the greeting string.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes the <code>greet</code> function.</td></tr>
+          <tr><td>L9</td><td><code>// This call works, so no error is thrown.</code></td><td>Comment introducing the valid call.</td></tr>
+          <tr><td>L10</td><td><code>try {</code></td><td>Starts a protected block — any error thrown inside jumps straight to the paired <code>catch</code>.</td></tr>
+          <tr><td>L11</td><td><code>console.log(greet('Ada'));</code></td><td>Calls <code>greet('Ada')</code>, succeeds, and logs <code>Hello, Ada!</code>.</td></tr>
+          <tr><td>L12</td><td><code>} catch (err) {</code></td><td>Error handler skipped on this call because nothing threw.</td></tr>
+          <tr><td>L13</td><td><code>console.log('Caught: ' + err.message);</code></td><td>Would log the error's message if the <code>try</code> block had thrown.</td></tr>
+          <tr><td>L14</td><td><code>}</code></td><td>Closes the first <code>try / catch</code> block.</td></tr>
+          <tr><td>L16</td><td><code>// This call throws. try/catch catches it, so the program survives.</code></td><td>Comment introducing the invalid call.</td></tr>
+          <tr><td>L17</td><td><code>try {</code></td><td>Starts a second protected block.</td></tr>
+          <tr><td>L18</td><td><code>console.log(greet(''));</code></td><td>Calls <code>greet('')</code>, which throws immediately — <code>console.log</code> on this line never executes.</td></tr>
+          <tr><td>L19</td><td><code>} catch (err) {</code></td><td>Catches the thrown <code>Error</code> object in variable <code>err</code> instead of crashing the program.</td></tr>
+          <tr><td>L20</td><td><code>console.log('Caught: ' + err.message);</code></td><td>Logs <code>Caught: A name is required</code>.</td></tr>
+          <tr><td>L21</td><td><code>}</code></td><td>Closes the second <code>try / catch</code> block.</td></tr>
+          <tr><td>L23</td><td><code>console.log('The program kept running.');</code></td><td>Proves execution survived the caught error — in a real server, other visitors stay connected.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk1-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>name</code></td><td>Param of greet()</td><td>Expected non-empty string name to greet.</td></tr>
+          <tr><td><code>'A name is required'</code></td><td>Arg to new Error()</td><td>Human-readable headline stored on <code>err.message</code>.</td></tr>
+          <tr><td><code>'Ada' / ''</code></td><td>Args passed to greet()</td><td>First call is valid; empty string <code>''</code> is falsy, triggering the <code>throw</code>.</td></tr>
+          <tr><td><code>err</code></td><td>Parameter of catch (err)</td><td>Receives the thrown <code>Error</code> instance; <code>err.message</code> holds the message text and <code>err.stack</code> holds the stack trace.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <aside class="callout tip">
       <strong>Stop restarting your server by hand: nodemon</strong>
@@ -1079,5 +1512,28 @@ console.log('The program kept running.');</textarea>
     <p>Next week you take the training wheels off Express: routes that capture values from the URL, the middleware assembly line your translators belong to, and designing a proper REST API — the style of server other programs, including your own front ends, are built to talk to.</p>
   </section>
 </main>
+<script>
+  WD1.ready(() => {
+    const btn = document.getElementById('wk1-toggle-all');
+    if (!btn) return;
+    const boxes = () => Array.from(document.querySelectorAll('details.wk1-breakdown'));
+    function sync() {
+      const list = boxes();
+      const allOpen = list.length > 0 && list.every(d => d.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Collapse all code breakdowns' : 'Expand all code breakdowns';
+    }
+    btn.addEventListener('click', () => {
+      const list = boxes();
+      const open = !list.every(d => d.open);
+      list.forEach(d => { d.open = open; });
+      sync();
+    });
+    boxes().forEach(d => d.addEventListener('toggle', (e) => {
+      if (e.target === d) sync();
+    }));
+    sync();
+  });
+</script>
 </body>
 </html>
