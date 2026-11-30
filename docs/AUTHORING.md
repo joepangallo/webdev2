@@ -105,7 +105,7 @@ Write raw code inside a text script. It is dedented, highlighted and gets a copy
 
 ## 4. Interactive components
 
-All JSON-driven components treat text as **mini-markdown**: `` `code` `` (escaped, so `` `<p>` `` shows the tag), `**bold**`, `[text](url)`. Do not put raw HTML in JSON strings.
+All JSON-driven components treat text as **mini-markdown**: `` `code` `` (escaped, so `` `<p>` `` shows the tag), `**bold**`, `*italic*`, `[text](url)`. Do not put raw HTML in JSON strings.
 
 Every component accepts `data-title` (the widget heading) and `data-id` (a stable storage key; optional, auto-generated from the section otherwise).
 

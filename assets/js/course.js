@@ -167,7 +167,7 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ESC[c]);
   WD1.esc = esc;
 
-  /* Mini-markdown for JSON-driven text: `code`, **bold**, [text](url), newline -> <br>.
+  /* Mini-markdown for JSON-driven text: `code`, **bold**, *italic*, [text](url), newline -> <br>.
      Everything else is escaped, so "<p>" inside backticks shows literally. */
   WD1.fmt = function (s) {
     return String(s == null ? '' : s)
@@ -176,6 +176,7 @@
         if (/^`[^`]+`$/.test(part)) return '<code>' + esc(part.slice(1, -1)) + '</code>';
         return esc(part)
           .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|[^\w*])\*([^*\n]+?)\*(?!\*)/g, '$1<em>$2</em>')
           .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+|[\w./#-]+)\)/g, '<a href="$2">$1</a>')
           .replace(/\n/g, '<br>');
       })
@@ -1197,14 +1198,14 @@
     const tabs = h('div', { class: 'pg-tabs', role: 'tablist' });
     const edCol = h('div', { class: 'pg-editor-col' }, tabs);
     const editors = new Map();
-    let active = langs[0];
+    let active = langs[0], userEdited = false;
     langs.forEach((l) => {
       const tab = h('button', { type: 'button', class: 'pg-tab', role: 'tab', 'aria-selected': String(l === active), text: LANG_LABEL[l],
         onclick: () => select(l) });
       tabs.appendChild(tab);
       const holder = h('div', { style: { display: 'flex', flexDirection: 'column', flex: '1' }, hidden: l !== active });
       edCol.appendChild(holder);
-      const ed = WD1.editor(holder, { value: code[l], lang: l, height, onInput: (v) => { code[l] = v; schedule(); saveSoon(); } });
+      const ed = WD1.editor(holder, { value: code[l], lang: l, height, onInput: (v) => { userEdited = true; code[l] = v; schedule(); saveSoon(); } });
       ed.holder = holder; ed.tab = tab;
       editors.set(l, ed);
     });
@@ -1276,7 +1277,7 @@
       $$('.all-pass', checksBox).forEach((x) => x.remove());
       if (all) {
         checksBox.appendChild(h('p', { class: 'all-pass', text: '✓ Challenge complete. Every check passes.', style: { margin: '8px 0 0' } }));
-        if (!prevDone) { WD1.store.set('challenge', id, Date.now()); WD1.toast('Challenge complete!', 'visited'); }
+        if (userEdited && !prevDone) { WD1.store.set('challenge', id, Date.now()); WD1.toast('Challenge complete!', 'visited'); }
       }
       el.dispatchEvent(new CustomEvent('checks', { detail: { passed, total: checks.length }, bubbles: true }));
     }

@@ -20,9 +20,26 @@
     .wk2-flow .wk2-node b { display: block; font-size: .95rem; }
     .wk2-flow .wk2-node span { font-size: .78rem; color: var(--ink-3); }
     .wk2-flow .wk2-arrow { color: var(--mod); font-weight: 700; font-size: 1.1rem; }
-    .wk2-mini { font-family: var(--font-mono); font-size: .82rem; }
-    .wk2-booklist { list-style: none; padding: 0; margin: 0 0 1em; display: grid; gap: 6px; }
-    .wk2-booklist li { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface-2); }
+    .wk2-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin: 0 0 1.4em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); font-size: .92rem; }
+    .wk2-toolbar p { margin: 0; color: var(--ink-2); }
+    .wk2-breakdown { border-left: 3px solid var(--mod); margin: -0.4em 0 1.35em; }
+    .wk2-breakdown > summary { font-size: .92rem; }
+    .wk2-breakdown h4 { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 14px 0 6px; }
+    .wk2-breakdown h4:first-of-type { margin-top: 2px; }
+    .wk2-lines td:first-child { width: 3.6rem; white-space: nowrap; font-family: var(--font-mono); font-size: .8rem; color: var(--ink-3); }
+    .wk2-lines td:nth-child(2) { width: 38%; }
+    .wk2-lines td:nth-child(2) code, .wk2-params td:first-child code { white-space: pre-wrap; word-break: break-word; font-size: .81rem; }
+    .wk2-params td:nth-child(2) { white-space: nowrap; font-size: .82rem; color: var(--ink-3); }
+    @media (max-width: 640px) {
+      .wk2-lines thead, .wk2-params thead { display: none; }
+      .wk2-lines tbody, .wk2-lines tr, .wk2-lines td,
+      .wk2-params tbody, .wk2-params tr, .wk2-params td { display: block; width: auto !important; }
+      .wk2-lines tr, .wk2-params tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+      .wk2-lines tr:last-child, .wk2-params tr:last-child { border-bottom: 0; }
+      .wk2-lines td, .wk2-params td { border: 0; padding: 2px 0; }
+      .wk2-params td:nth-child(2) { white-space: normal; }
+    }
   </style>
 </head>
 <body data-module="wk2">
@@ -35,14 +52,19 @@
   <aside class="callout listen">
     <strong>Listen: the Week 2 audio companion</strong>
     <p>This episode explains the middleware assembly line, how REST APIs are designed, and how a single-page front end talks to your own server.</p>
-    <audio controls preload="metadata" src="../audio/wk2.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk2-transcript.txt">Read the episode transcript</a> (text file).</p>
+    <audio controls preload="metadata" src="../audio/wk2.mp3"></audio>
+    <p class="small"><a href="../audio/wk2-transcript.txt">Read the episode transcript</a> (text file).</p>
   </aside>
 
-<aside class="callout tip">
-  <strong>Stuck on setup or an error?</strong>
-  <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
-</aside>
+  <aside class="callout tip">
+    <strong>Stuck on setup or an error?</strong>
+    <p>Read <a href="../setup/index.html">Setup &amp; Fix-it</a> before you ask for help — the 5-minute setup check, the course ports, and fixes for the five errors everyone hits, including <code>EADDRINUSE</code> and <code>req.body</code> coming back <code>undefined</code>.</p>
+  </aside>
+
+  <div class="wk2-toolbar">
+    <p><strong>Every code sample on this page includes a line-by-line &amp; parameter breakdown</strong> right beneath it.</p>
+    <button type="button" class="btn small ghost" id="wk2-toggle-all" aria-expanded="false">Expand all code breakdowns</button>
+  </div>
 
 
   <!-- ===================================================== 2.1 -->
@@ -73,6 +95,39 @@
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>express-query.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads the installed Express package from <code>node_modules</code> and stores its factory function in <code>express</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Calls that factory function to create a brand-new Express application object (<code>app</code>) that holds your routes and middleware.</td></tr>
+          <tr><td>L4</td><td><code>app.get('/greet', (req, res) =&gt; {</code></td><td>Registers a route handler for HTTP <code>GET</code> requests to the exact path <code>/greet</code>.</td></tr>
+          <tr><td>L5</td><td><code>const name = req.query.name || 'stranger';</code></td><td>Reads <code>name</code> from the URL query string (<code>?name=...</code>). If missing or empty, <code>||</code> falls back to <code>'stranger'</code>.</td></tr>
+          <tr><td>L6</td><td><code>res.json({ message: `Hello, ${name}!` });</code></td><td>Converts the JS object to JSON text, sets <code>Content-Type: application/json</code>, and sends the response.</td></tr>
+          <tr><td>L7</td><td><code>});</code></td><td>Closes the arrow-function handler and finishes the <code>app.get('/greet', ...)</code> call.</td></tr>
+          <tr><td>L9</td><td><code>app.get('/users/:id', (req, res) =&gt; {</code></td><td>Registers a <code>GET</code> route with a dynamic placeholder <code>:id</code> matching any single path segment after <code>/users/</code>.</td></tr>
+          <tr><td>L10</td><td><code>res.json({ userId: req.params.id });</code></td><td>Sends JSON containing whatever text filled <code>:id</code> in the URL (always arrives as a string).</td></tr>
+          <tr><td>L11</td><td><code>});</code></td><td>Closes the <code>/users/:id</code> handler and its <code>app.get(...)</code> call.</td></tr>
+          <tr><td>L13</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Binds the HTTP server to port <code>3000</code> and logs a confirmation message once ready.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'express'</code></td><td>Arg to require()</td><td>Package name instructing Node to load Express from <code>node_modules</code>.</td></tr>
+          <tr><td><code>'/greet'</code></td><td>1st arg to app.get()</td><td>Fixed URL path pattern matched by this route (query strings after <code>?</code> never affect path matching).</td></tr>
+          <tr><td><code>'/users/:id'</code></td><td>1st arg to app.get()</td><td>Parameterized path pattern; <code>:id</code> captures one path segment into <code>req.params.id</code>.</td></tr>
+          <tr><td><code>req</code></td><td>1st handler parameter</td><td>Incoming Request object supplied by Express; carries <code>req.query</code> (query pairs), <code>req.params</code> (URL placeholders), headers, and method.</td></tr>
+          <tr><td><code>res</code></td><td>2nd handler parameter</td><td>Outgoing Response object supplied by Express; <code>res.json(obj)</code> serializes <code>obj</code> to JSON and ends the response.</td></tr>
+          <tr><td><code>{ message: ... } / { userId: ... }</code></td><td>Arg to res.json()</td><td>JavaScript object converted to the JSON response body.</td></tr>
+          <tr><td><code>3000</code></td><td>1st arg to app.listen()</td><td>TCP port number the server listens on (<code>http://localhost:3000</code>).</td></tr>
+          <tr><td><code>() =&gt; console.log(...)</code></td><td>2nd arg to app.listen()</td><td>Optional callback run once port 3000 is open and accepting connections.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Two objects do all the work. <code>req.query</code> is an object Express builds from the query string: for <code>?name=Ada</code> it is <code>{ name: 'Ada' }</code>, and when there is no query string it is an empty object, which is why the code falls back to <code>'stranger'</code>. <code>req.params</code> holds the route parameters: for the path <code>/users/42</code> matched against <code>/users/:id</code>, it is <code>{ id: '42' }</code>. Notice the value is the <em>string</em> <code>'42'</code>, not the number 42 — everything that arrives in a URL is text, and converting it is your job when it matters.</p>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running this exact program (Node 26, Express 5):</p>
     <div class="output wk2-output">$ curl "http://localhost:3000/greet?name=Ada"
@@ -97,7 +152,7 @@ Listening on port 3000</div>
         </tbody>
       </table>
     </div>
-    <p>Two habits follow from the map. First, a query string can carry several pairs at once — <code>?sort=name&amp;page=3</code> fills both <code>req.query.sort</code> and <code>req.query.page</code> — and any pair may be absent, so handlers that depend on one should supply a default, exactly as <code>express-query.js</code> falls back to <code>'stranger'</code>. Second, all three sources deliver <strong>strings</strong> (the body is the exception: JSON can carry real numbers and booleans). Whenever a value must be a number — an id, a page, a count — converting it is your job.</p>
+    <p>Two habits follow from the map. First, a query string can carry several pairs at once — <code>?sort=name&amp;page=3</code> fills both <code>req.query.sort</code> and <code>req.query.page</code> — and any pair may be absent, so handlers that depend on one should supply a default, exactly as <code>express-query.js</code> falls back to <code>'stranger'</code>. Second, route parameters and query strings always deliver <strong>strings</strong>; a JSON request body is the exception, since JSON can also carry real numbers, booleans, arrays, and objects. Whenever a URL value must be a number — an id, a page, a count — converting it is your job.</p>
 
     <aside class="callout tip">
       <strong>Route patterns can do more</strong>
@@ -133,7 +188,44 @@ console.log(parseUrl('/users?sort=name&amp;page=3'));</textarea>
       ]
       </script>
     </div>
-    <p>That split is the whole section in one function. The last path segment is where a route like <code>/users/:id</code> finds its value, and the <code>query</code> object is exactly what Express hands you as <code>req.query</code> — keys and values, all strings.</p>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>parseUrl</code> playground</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>function parseUrl(url) {</code></td><td>Declares a function named <code>parseUrl</code> accepting one URL string (<code>url</code>).</td></tr>
+          <tr><td>L2</td><td><code>const qIndex = url.indexOf('?');</code></td><td>Finds the 0-based index of the first <code>?</code> (where the query string starts), or <code>-1</code> if none exists.</td></tr>
+          <tr><td>L3</td><td><code>const path = qIndex === -1 ? url : url.slice(0, qIndex);</code></td><td>Ternary expression: if there is no <code>?</code>, keeps the whole string as <code>path</code>; otherwise takes everything before <code>?</code>.</td></tr>
+          <tr><td>L4</td><td><code>const query = {};</code></td><td>Creates an empty object to hold parsed <code>key: value</code> pairs (the same shape as Express's <code>req.query</code>).</td></tr>
+          <tr><td>L5</td><td><code>if (qIndex !== -1) {</code></td><td>Runs query-string parsing only when a <code>?</code> was found.</td></tr>
+          <tr><td>L6</td><td><code>url.slice(qIndex + 1).split('&amp;').forEach((pair) =&gt; {</code></td><td>Takes the text after <code>?</code>, splits it at each <code>&amp;</code> into an array of <code>key=value</code> strings, and loops over every <code>pair</code>.</td></tr>
+          <tr><td>L7</td><td><code>const eq = pair.indexOf('=');</code></td><td>Finds the index of <code>=</code> separating key and value inside the current pair (<code>-1</code> if absent).</td></tr>
+          <tr><td>L8</td><td><code>if (eq !== -1) query[pair.slice(0, eq)] = pair.slice(eq + 1);</code></td><td>If <code>=</code> is present, sets property key (text before <code>=</code>) to string value (text after <code>=</code>) on <code>query</code>.</td></tr>
+          <tr><td>L9</td><td><code>});</code></td><td>Closes the <code>forEach</code> callback function and ends the loop.</td></tr>
+          <tr><td>L10</td><td><code>}</code></td><td>Closes the <code>if (qIndex !== -1)</code> block.</td></tr>
+          <tr><td>L11</td><td><code>const segments = path.split('/').filter(Boolean);</code></td><td>Splits <code>path</code> at every <code>/</code> and strips empty strings (like the empty element before the leading <code>/</code>).</td></tr>
+          <tr><td>L12</td><td><code>return { path: path, segments: segments, query: query };</code></td><td>Returns a summary object containing the path string, segment array, and parsed query object.</td></tr>
+          <tr><td>L13</td><td><code>}</code></td><td>Closes the <code>parseUrl</code> function.</td></tr>
+          <tr><td>L15</td><td><code>console.log(parseUrl('/users/42'));</code></td><td>Tests a path with a parameter segment: logs <code>segments: ['users', '42']</code> and <code>query: {}</code>.</td></tr>
+          <tr><td>L16</td><td><code>console.log(parseUrl('/greet?name=Ada'));</code></td><td>Tests one query pair: logs <code>query: { name: 'Ada' }</code>.</td></tr>
+          <tr><td>L17</td><td><code>console.log(parseUrl('/users?sort=name&amp;page=3'));</code></td><td>Tests two query pairs separated by <code>&amp;</code>: logs both <code>sort</code> and <code>page</code> as strings.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>url</code></td><td>Parameter of parseUrl()</td><td>Input URL path string to dissect (e.g. <code>'/users?sort=name&amp;page=3'</code>).</td></tr>
+          <tr><td><code>'?' / '='</code></td><td>Args to .indexOf()</td><td>Delimiter characters to search for; returns index or <code>-1</code> if missing.</td></tr>
+          <tr><td><code>0, qIndex / qIndex + 1 / 0, eq / eq + 1</code></td><td>Args to .slice()</td><td>Start (inclusive) and optional end (exclusive) positions extracting the substring before or after a delimiter.</td></tr>
+          <tr><td><code>'&amp;' / '/'</code></td><td>Args to .split()</td><td>Separator string dividing text into an array of substrings.</td></tr>
+          <tr><td><code>pair</code></td><td>Callback param of .forEach()</td><td>One individual <code>'key=value'</code> entry from the split query string on each pass.</td></tr>
+          <tr><td><code>Boolean</code></td><td>Callback arg to .filter()</td><td>Built-in function tested on each segment; returns <code>false</code> for <code>''</code> so empty segments are dropped.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+    <p>That split is the whole section in one function. The last path segment is where a route like <code>/users/:id</code> finds its value, and the <code>query</code> object is what Express hands you as <code>req.query</code> — keys and values, all strings (real Express also URL-decodes encoded characters, turning <code>%20</code> back into a space).</p>
 
     <div class="buckets" data-title="Parameter or query string?">
       <script type="application/json">
@@ -200,6 +292,42 @@ console.log(parseUrl('/users?sort=name&amp;page=3'));</textarea>
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>middleware-order.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Creates the Express application object.</td></tr>
+          <tr><td>L4</td><td><code>app.use((req, res, next) =&gt; {</code></td><td>Registers global middleware #1 (runs on every request because no path prefix is supplied).</td></tr>
+          <tr><td>L5</td><td><code>console.log('Middleware 1: request received');</code></td><td>Logs a line in the server terminal as the request passes station 1.</td></tr>
+          <tr><td>L6</td><td><code>next();</code></td><td>Hands the request to the next registered function in line (middleware #2).</td></tr>
+          <tr><td>L7</td><td><code>});</code></td><td>Closes middleware #1 and its <code>app.use()</code> call.</td></tr>
+          <tr><td>L9</td><td><code>app.use((req, res, next) =&gt; {</code></td><td>Registers global middleware #2, running only after middleware #1 calls <code>next()</code>.</td></tr>
+          <tr><td>L10</td><td><code>console.log('Middleware 2: checking the request');</code></td><td>Logs station 2's arrival line.</td></tr>
+          <tr><td>L11</td><td><code>next();</code></td><td>Hands the request onward to the route handlers below.</td></tr>
+          <tr><td>L12</td><td><code>});</code></td><td>Closes middleware #2 and its <code>app.use()</code> call.</td></tr>
+          <tr><td>L14</td><td><code>app.get('/', (req, res) =&gt; {</code></td><td>Registers the final handler for <code>GET /</code> (no <code>next</code> parameter needed because this station answers the request).</td></tr>
+          <tr><td>L15</td><td><code>console.log('Route handler: sending the response');</code></td><td>Logs that the request reached the route handler.</td></tr>
+          <tr><td>L16</td><td><code>res.send('Done');</code></td><td>Sends status <code>200</code> with body <code>'Done'</code> and finishes the HTTP response.</td></tr>
+          <tr><td>L17</td><td><code>});</code></td><td>Closes the route handler and its <code>app.get()</code> call.</td></tr>
+          <tr><td>L19</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code> and logs startup confirmation.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>req</code></td><td>1st middleware/route param</td><td>Incoming Request object passed from station to station along the pipeline.</td></tr>
+          <tr><td><code>res</code></td><td>2nd middleware/route param</td><td>Outgoing Response object used to send headers, status code, and body.</td></tr>
+          <tr><td><code>next</code></td><td>3rd middleware param</td><td>Express continuation function: call <code>next()</code> to advance to the next station, or <code>next(err)</code> to jump to error-handling middleware.</td></tr>
+          <tr><td><code>'/'</code></td><td>1st arg to app.get()</td><td>Root URL path matched by the route handler.</td></tr>
+          <tr><td><code>'Done'</code></td><td>Arg to res.send()</td><td>Response body sent back to the client.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number to bind and callback run once listening starts.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running this exact program (Node 26, Express 5). The browser receives one word; the server console tells the real story:</p>
     <div class="output wk2-output">$ curl http://localhost:3000/
 Done
@@ -243,6 +371,36 @@ Route handler: sending the response</div>
 
       app.use('/api', requireToken);
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>requireToken</code> gatekeeper</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>function requireToken(req, res, next) {</code></td><td>Declares a reusable, named middleware function with the standard 3-argument signature.</td></tr>
+          <tr><td>L2</td><td><code>if (req.headers['x-token'] === 'let-me-in') {</code></td><td>Reads the incoming <code>x-token</code> HTTP header (Express lowercases all header keys on <code>req.headers</code>) and compares it to <code>'let-me-in'</code>.</td></tr>
+          <tr><td>L3</td><td><code>next(); // token is good: move down the line</code></td><td>Exit 1 (allow): calls <code>next()</code> so the request continues to the protected route.</td></tr>
+          <tr><td>L4</td><td><code>} else {</code></td><td>Branch run whenever the header is absent or wrong.</td></tr>
+          <tr><td>L5</td><td><code>res.status(403).json({ error: 'Forbidden' });</code></td><td>Exit 2 (reject): replies with status <code>403 Forbidden</code> and JSON error, intentionally skipping <code>next()</code> so the line stops here.</td></tr>
+          <tr><td>L6</td><td><code>}</code></td><td>Closes the <code>else</code> branch.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes <code>requireToken</code>.</td></tr>
+          <tr><td>L9</td><td><code>app.use('/api', requireToken);</code></td><td>Mounts <code>requireToken</code> on the <code>/api</code> prefix only — requests outside <code>/api</code> skip it.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>req</code></td><td>1st param of requireToken</td><td>Incoming Request object; <code>req.headers['x-token']</code> looks up the custom header sent by the client.</td></tr>
+          <tr><td><code>res</code></td><td>2nd param of requireToken</td><td>Outgoing Response object; <code>res.status(403)</code> sets the status and returns <code>res</code> for chaining <code>.json(...)</code>.</td></tr>
+          <tr><td><code>next</code></td><td>3rd param of requireToken</td><td>Hands control downstream when authorized; deliberately not called when replying 403.</td></tr>
+          <tr><td><code>403</code></td><td>Arg to res.status()</td><td>HTTP status code for Forbidden (request refused).</td></tr>
+          <tr><td><code>{ error: 'Forbidden' }</code></td><td>Arg to .json()</td><td>JSON error payload returned to the rejected client.</td></tr>
+          <tr><td><code>'/api'</code></td><td>1st arg to app.use()</td><td>Path prefix filter: middleware runs only for URLs beginning with <code>/api</code>.</td></tr>
+          <tr><td><code>requireToken</code></td><td>2nd arg to app.use()</td><td>Function reference (no parentheses!) so Express invokes it on each matching request.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Read the two exits carefully, because every middleware you ever write has exactly these two: <strong>call <code>next()</code></strong> (the request continues) or <strong>send a response</strong> (the request ends here). The bug in the callout below is simply a middleware that takes neither exit. In Week 4 this exact shape — mounted on <code>/api</code>, checking a credential, answering or passing — becomes real login protection.</p>
 
     <aside class="callout warn">
@@ -263,13 +421,13 @@ app.use((req, res, [[next]]) => {
     </div>
 
     <aside class="callout listen">
-  <strong>Hear it explained: Middleware</strong>
-  <p>About four minutes on the assembly line, the two exits every station has, and why a spinning page usually means a missing next.</p>
-  <audio controls preload="metadata" src="../audio/wk2-middleware.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk2-middleware-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: Middleware</strong>
+      <p>About four minutes on the assembly line, the two exits every station has, and why a spinning page usually means a missing next.</p>
+      <audio controls preload="metadata" src="../audio/wk2-middleware.mp3"></audio>
+      <p class="small"><a href="../audio/wk2-middleware-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: middleware">
+    <div class="quiz" data-title="Check your understanding: middleware">
       <script type="application/json">
       [
         {"q": "What are the three arguments every ordinary middleware function receives, in order?", "shuffle": true, "choices": ["`req`, `res`, `next`", "`app`, `req`, `res`", "`request`, `response`, `route`", "`err`, `req`, `done`"], "answer": 0, "explain": "Ordinary middleware is a function `(req, res, next)`. You read from `req`, answer with `res`, and call `next()` to hand the request on."},
@@ -297,15 +455,48 @@ app.use((req, res, [[next]]) => {
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>static-server.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Creates the Express application instance.</td></tr>
+          <tr><td>L4</td><td><code>app.use(express.static('public'));</code></td><td>Installs Express's built-in static file middleware, serving files inside <code>public/</code> directly and calling <code>next()</code> when no file matches.</td></tr>
+          <tr><td>L6</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts the HTTP server on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'public'</code></td><td>Arg to express.static()</td><td>Directory path on disk (relative to where <code>node</code> is launched) mapped to the web root <code>/</code>.</td></tr>
+          <tr><td><code>express.static('public')</code></td><td>Arg to app.use()</td><td>Calling <code>express.static(...)</code> returns a <code>(req, res, next)</code> middleware function that <code>app.use()</code> registers globally.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup confirmation callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>The whole server is five lines because the middleware does the work. It serves these two files from the <code>public</code> folder:</p>
     <div class="grid-2">
-      <script type="text/plain" class="code" data-lang="html" data-title="public/hello.txt">
+      <script type="text/plain" class="code" data-lang="text" data-title="public/hello.txt">
         Hello from the public folder!
       </script>
       <script type="text/plain" class="code" data-lang="html" data-title="public/index.html">
         <h1>Static home page</h1>
       </script>
     </div>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>public/hello.txt</code> &amp; <code>public/index.html</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">File / Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>hello.txt L1</td><td><code>Hello from the public folder!</code></td><td>Plain-text body sent verbatim with <code>Content-Type: text/plain</code> when a client requests <code>GET /hello.txt</code>.</td></tr>
+          <tr><td>index.html L1</td><td><code>&lt;h1&gt;Static home page&lt;/h1&gt;</code></td><td>HTML heading element automatically served by <code>express.static</code> as the default index document for <code>GET /</code> (and <code>GET /index.html</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running this exact program (Node 26, Express 5):</p>
     <div class="output wk2-output">$ curl http://localhost:3000/hello.txt
 Hello from the public folder!
@@ -339,6 +530,34 @@ Listening on port 3000</div>
       app.get('/missing-test', (req, res) => res.status(404).json({ error: 'Book not found' }));
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>morgan-demo.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const morgan = require('morgan');</code></td><td>Loads the third-party <code>morgan</code> request logger package (installed via <code>npm install morgan</code>).</td></tr>
+          <tr><td>L3</td><td><code>const app = express();</code></td><td>Creates the Express application object.</td></tr>
+          <tr><td>L4</td><td><code>app.use(morgan('dev'));</code></td><td>Installs morgan at the top of the pipeline so every request is timed and logged when its response finishes.</td></tr>
+          <tr><td>L5</td><td><code>app.get('/', (req, res) =&gt; res.send('Home'));</code></td><td>Single-expression arrow handler for <code>GET /</code> returning <code>'Home'</code> (status <code>200</code>, 4 bytes).</td></tr>
+          <tr><td>L6</td><td><code>app.get('/missing-test', (req, res) =&gt; res.status(404).json({ error: 'Book not found' }));</code></td><td>Test route deliberately returning <code>404</code> with a 26-byte JSON error body to demonstrate how morgan logs error statuses.</td></tr>
+          <tr><td>L7</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'morgan'</code></td><td>Arg to require()</td><td>Package name of the third-party HTTP request logger installed from npm.</td></tr>
+          <tr><td><code>'dev'</code></td><td>Format arg to morgan()</td><td>Built-in development log format outputting <code>METHOD URL STATUS TIME - BYTES</code>; <code>morgan('dev')</code> returns a middleware function.</td></tr>
+          <tr><td><code>'/' / '/missing-test'</code></td><td>1st args to app.get()</td><td>Exact paths handled by each route.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Request and Response objects passed by Express into each route handler.</td></tr>
+          <tr><td><code>'Home' / 404 / { error: ... }</code></td><td>Response arguments</td><td>Body string for <code>/</code>, HTTP 404 status code, and JSON error object for <code>/missing-test</code>.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running this exact program (Node 26, Express 5, morgan 'dev'). One request was made to <code>/</code> and one to <code>/missing-test</code>. Response times differ on every run — the format is the lesson:</p>
     <div class="output wk2-output">Listening on port 3000
 GET / 200 2.047 ms - 4
@@ -376,6 +595,35 @@ GET /missing-test 404 1.073 ms - 26</div>
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: Week 2 app skeleton</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express.</td></tr>
+          <tr><td>L2</td><td><code>const morgan = require('morgan');</code></td><td>Loads the morgan request logger.</td></tr>
+          <tr><td>L3</td><td><code>const app = express();</code></td><td>Creates the Express app instance.</td></tr>
+          <tr><td>L5</td><td><code>app.use(morgan('dev'));</code></td><td>Station 1: records every request's method, URL, status, duration, and response size.</td></tr>
+          <tr><td>L6</td><td><code>app.use(express.json());</code></td><td>Station 2: parses incoming <code>application/json</code> bodies into <code>req.body</code>.</td></tr>
+          <tr><td>L7</td><td><code>app.use(express.urlencoded({ extended: true }));</code></td><td>Station 3: parses HTML form submissions (<code>application/x-www-form-urlencoded</code>) into <code>req.body</code>.</td></tr>
+          <tr><td>L8</td><td><code>app.use(express.static('public'));</code></td><td>Station 4: serves matching static files from <code>public/</code>, calling <code>next()</code> for everything else.</td></tr>
+          <tr><td>L10</td><td><code>// ...your routes and routers go here (Sections 2.4 and 2.6)...</code></td><td>Comment marking where your API routes and mounted routers go after global middleware.</td></tr>
+          <tr><td>L12</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'dev'</code></td><td>Arg to morgan()</td><td>Preset concise colored log format ideal during development.</td></tr>
+          <tr><td><code>express.json()</code></td><td>No-arg call</td><td>Creates built-in JSON body-parsing middleware using default size limits and strict JSON rules.</td></tr>
+          <tr><td><code>{ extended: true }</code></td><td>Options object to express.urlencoded()</td><td>Uses the richer <code>qs</code> parser so form field names can represent nested objects/arrays (<code>extended: false</code> only parses flat key/value strings).</td></tr>
+          <tr><td><code>'public'</code></td><td>Arg to express.static()</td><td>Folder on disk holding your front-end HTML, CSS, client JS, and images.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup confirmation callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Four lines of setup, and every request that ever arrives is logged, translated and offered the static files before your own handlers see it. Most Express apps you will ever read start with some version of this block — recognizing it is like recognizing the first chord of a song.</p>
 
     <div class="match" data-title="Match each middleware to its job">
@@ -467,7 +715,7 @@ GET /missing-test 404 1.073 ms - 26</div>
     <p>If you guessed all six, you have understood REST better than any definition could teach it: the design is a <em>convention</em>, and conventions pay off precisely when strangers — teammates, future you, a front end written by someone else — can rely on them without asking.</p>
     <p><strong>Example — run the same drill on an <code>authors</code> resource, then check yourself:</strong></p>
     <details class="reveal">
-      <summary>Check your answer: the <code>/authors</code> route table</summary>
+      <summary>Check your answer: the <code>/api/authors</code> route table</summary>
       <div class="table-wrap">
         <table class="data-table">
           <thead><tr><th scope="col">You want to…</th><th scope="col">You send</th><th scope="col">Success answer</th></tr></thead>
@@ -487,14 +735,14 @@ GET /missing-test 404 1.073 ms - 26</div>
     <p><strong>JSON</strong> (JavaScript Object Notation) is a text format for structured data: objects with <code>"key": value</code> pairs, arrays in square brackets, strings in double quotes, numbers and <code>true</code>/<code>false</code> bare. It looks like a JavaScript object because it grew out of one, but it is plain text, so every language can read and write it. When your handler calls <code>res.json(books)</code>, Express converts the JavaScript value to JSON text and labels it with the <code>application/json</code> content type. When a client sends JSON to you, <code>express.json()</code> — the translator from Section 2.3 — converts it back. JSON out, JSON in: that round trip is the heartbeat of every API you will build or consume.</p>
     <p><strong>Example — one valid book, one broken book, and the error the broken one causes:</strong></p>
     <div class="grid-2">
-      <script type="text/plain" class="code" data-title="Valid JSON: one book">
+      <script type="text/plain" class="code" data-lang="json" data-title="Valid JSON: one book">
         {
           "id": 3,
           "title": "The Hobbit",
           "author": "J.R.R. Tolkien"
         }
       </script>
-      <script type="text/plain" class="code" data-title="Broken JSON: spot the mistake">
+      <script type="text/plain" class="code" data-lang="json" data-title="Broken JSON: spot the mistake">
         {
           "title": "The Hobbit",
           "author": "J.R.R. Tolkien",
@@ -509,6 +757,32 @@ GET /missing-test 404 1.073 ms - 26</div>
       }`;
       const book = JSON.parse(text);
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: JSON samples &amp; <code>parse-book.js</code></summary>
+      <h4>Valid &amp; broken JSON lines</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>Valid L1–L5</td><td><code>{ "id": 3, "title": "The Hobbit", "author": "J.R.R. Tolkien" }</code></td><td>Valid JSON object: double-quoted keys, bare number <code>3</code>, double-quoted string values, commas between pairs, and <strong>no</strong> trailing comma after the last property.</td></tr>
+          <tr><td>Broken L1–L4</td><td><code>{ "title": "The Hobbit", "author": "J.R.R. Tolkien", }</code></td><td>Invalid JSON because of the trailing comma at the end of line 3 — legal in JS object literals, illegal in JSON.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every line of <code>parse-book.js</code></h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L4</td><td><code>const text = `{ ... }`;</code></td><td>Stores the broken multi-line JSON text inside a JavaScript template string (backticks).</td></tr>
+          <tr><td>L5</td><td><code>const book = JSON.parse(text);</code></td><td>Calls the built-in JSON parser on <code>text</code>, throwing a <code>SyntaxError</code> at line 4 column 1 (the closing <code>}</code>) where it expected another quoted key after the trailing comma.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Parameters &amp; arguments</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>text</code></td><td>Arg to JSON.parse()</td><td>JSON-formatted string to decode into a JavaScript value; throws <code>SyntaxError</code> on any malformed JSON.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running this exact program (Node 26):</p>
     <div class="output wk2-output">$ node parse-book.js
 SyntaxError: Expected double-quoted property name in JSON at position 57 (line 4 column 1)
@@ -561,6 +835,61 @@ SyntaxError: Expected double-quoted property name in JSON at position 57 (line 4
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>rest-api.js</code> (every line &amp; parameter)</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express from <code>node_modules</code>.</td></tr>
+          <tr><td>L2</td><td><code>const app = express();</code></td><td>Creates the Express application object.</td></tr>
+          <tr><td>L3</td><td><code>app.use(express.json());</code></td><td>Registers JSON body parsing before all routes so <code>POST</code> and <code>PUT</code> can read <code>req.body</code>.</td></tr>
+          <tr><td>L5–L8</td><td><code>let books = [ { id: 1, ... }, { id: 2, ... } ];</code></td><td>In-memory array storing the starter book objects (resets when the server restarts).</td></tr>
+          <tr><td>L9</td><td><code>let nextId = 3;</code></td><td>Counter holding the next unique numeric ID to assign on creation.</td></tr>
+          <tr><td>L11</td><td><code>app.get('/api/books', (req, res) =&gt; {</code></td><td><strong>Read (all):</strong> matches <code>GET /api/books</code>.</td></tr>
+          <tr><td>L12</td><td><code>res.json(books);</code></td><td>Serializes the entire <code>books</code> array as JSON and responds with status <code>200 OK</code>.</td></tr>
+          <tr><td>L13</td><td><code>});</code></td><td>Closes the list route.</td></tr>
+          <tr><td>L15</td><td><code>app.get('/api/books/:id', (req, res) =&gt; {</code></td><td><strong>Read (one):</strong> matches <code>GET /api/books/:id</code>, capturing the ID into <code>req.params.id</code>.</td></tr>
+          <tr><td>L16</td><td><code>const book = books.find((b) =&gt; b.id === Number(req.params.id));</code></td><td>Converts the URL string <code>req.params.id</code> to a number and finds the matching book object (or <code>undefined</code>).</td></tr>
+          <tr><td>L17</td><td><code>if (!book) return res.status(404).json({ error: 'Book not found' });</code></td><td>Guard clause: if no book matched, responds <code>404 Not Found</code> in JSON and exits early via <code>return</code>.</td></tr>
+          <tr><td>L18</td><td><code>res.json(book);</code></td><td>Sends the found book object as JSON with status <code>200 OK</code>.</td></tr>
+          <tr><td>L19</td><td><code>});</code></td><td>Closes the single-book read route.</td></tr>
+          <tr><td>L21</td><td><code>app.post('/api/books', (req, res) =&gt; {</code></td><td><strong>Create:</strong> matches <code>POST /api/books</code>.</td></tr>
+          <tr><td>L22</td><td><code>const book = { id: nextId++, title: req.body.title, author: req.body.author };</code></td><td>Creates a new book object using the current <code>nextId</code> (then increments <code>nextId</code> via postfix <code>++</code>) and the fields from <code>req.body</code>.</td></tr>
+          <tr><td>L23</td><td><code>books.push(book);</code></td><td>Appends the new book object to the end of <code>books</code>.</td></tr>
+          <tr><td>L24</td><td><code>res.status(201).json(book);</code></td><td>Replies <code>201 Created</code> with the created book (including its new server-assigned <code>id</code>).</td></tr>
+          <tr><td>L25</td><td><code>});</code></td><td>Closes the create route.</td></tr>
+          <tr><td>L27</td><td><code>app.put('/api/books/:id', (req, res) =&gt; {</code></td><td><strong>Update:</strong> matches <code>PUT /api/books/:id</code> to replace an existing book's data.</td></tr>
+          <tr><td>L28</td><td><code>const book = books.find((b) =&gt; b.id === Number(req.params.id));</code></td><td>Looks up the existing book by numeric ID.</td></tr>
+          <tr><td>L29</td><td><code>if (!book) return res.status(404).json({ error: 'Book not found' });</code></td><td>Replies <code>404</code> JSON and returns early if the book does not exist.</td></tr>
+          <tr><td>L30</td><td><code>book.title = req.body.title;</code></td><td>Replaces the stored book's <code>title</code> with the incoming value.</td></tr>
+          <tr><td>L31</td><td><code>book.author = req.body.author;</code></td><td>Replaces the stored book's <code>author</code> with the incoming value.</td></tr>
+          <tr><td>L32</td><td><code>res.json(book);</code></td><td>Sends the updated book object as JSON with status <code>200 OK</code>.</td></tr>
+          <tr><td>L33</td><td><code>});</code></td><td>Closes the update route.</td></tr>
+          <tr><td>L35</td><td><code>app.delete('/api/books/:id', (req, res) =&gt; {</code></td><td><strong>Delete:</strong> matches <code>DELETE /api/books/:id</code>.</td></tr>
+          <tr><td>L36</td><td><code>const i = books.findIndex((b) =&gt; b.id === Number(req.params.id));</code></td><td>Finds the array index (<code>0, 1, 2…</code>) of the matching book, or <code>-1</code> if not found.</td></tr>
+          <tr><td>L37</td><td><code>if (i === -1) return res.status(404).json({ error: 'Book not found' });</code></td><td>Replies <code>404</code> JSON if no book has that ID.</td></tr>
+          <tr><td>L38</td><td><code>books.splice(i, 1);</code></td><td>Removes <code>1</code> item at index <code>i</code> directly from the <code>books</code> array.</td></tr>
+          <tr><td>L39</td><td><code>res.status(204).send();</code></td><td>Replies <code>204 No Content</code> with an empty body.</td></tr>
+          <tr><td>L40</td><td><code>});</code></td><td>Closes the delete route.</td></tr>
+          <tr><td>L42</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/api/books' / '/api/books/:id'</code></td><td>1st args to app.get/post/put/delete()</td><td>Collection path (list/create) and single-item path with dynamic <code>:id</code> route parameter.</td></tr>
+          <tr><td><code>req, res</code></td><td>Handler parameters</td><td>Incoming Request (<code>req.params.id</code>, <code>req.body.title</code>, <code>req.body.author</code>) and outgoing Response object.</td></tr>
+          <tr><td><code>b</code></td><td>Callback param of .find() / .findIndex()</td><td>Each book object tested as JavaScript scans <code>books</code>.</td></tr>
+          <tr><td><code>req.params.id</code></td><td>Arg to Number()</td><td>String captured from the URL (e.g. <code>'2'</code>); <code>Number()</code> converts it to numeric <code>2</code> so strict <code>===</code> matches <code>b.id</code>.</td></tr>
+          <tr><td><code>404 / 201 / 204</code></td><td>Args to res.status()</td><td>HTTP status codes: Not Found (<code>404</code>), Created (<code>201</code>), No Content (<code>204</code>).</td></tr>
+          <tr><td><code>books / book / { error: ... }</code></td><td>Args to res.json() / books.push()</td><td>Array or object being stored or serialized into the JSON response body.</td></tr>
+          <tr><td><code>i, 1</code></td><td>Args to books.splice()</td><td>1st arg <code>i</code> = starting index; 2nd arg <code>1</code> = number of elements to remove.</td></tr>
+          <tr><td><code>send() (no arg)</code></td><td>Method on res.status(204)</td><td>Completes the response with zero body bytes (appropriate for <code>204 No Content</code>).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Three details to carry away. First, <code>Number(req.params.id)</code>: parameters arrive as strings (Section 2.1), and the stored <code>id</code> is a number, so the comparison converts first — skip that and no book would ever be found. Second, the <code>404</code> answers are JSON too: <code>{"error":"Book not found"}</code>. An API client is a program, not a person, so even errors arrive in the format it can parse. Third, the <code>DELETE</code> handler answers <code>204</code> with no body at all — success, nothing to say.</p>
     <p class="wk2-cap"><strong>Real output</strong> — the full captured session, running this exact program (Node 26, Express 5) and driving it with <code>curl</code>, a command-line tool for making HTTP requests. The requests run in order against one running server, so you can watch the collection change:</p>
     <div class="output wk2-output">$ curl http://localhost:3000/api/books
@@ -580,6 +909,40 @@ $ curl http://localhost:3000/api/books
 --- server console ---
 Listening on port 3000</div>
     <p>Trace the final list and check it against the session: book 1 was renamed by the <code>PUT</code>, book 2 (<em>Emma</em>) was deleted, book 3 (<em>The Hobbit</em>) was created by the <code>POST</code> — and the request for book 99 in between changed nothing, it just reported <code>404</code> in JSON. That is a complete CRUD story told in seven requests.</p>
+
+    <aside class="callout tip">
+      <strong>Where <code>400 Bad Request</code> fits in</strong>
+      <p>The compact <code>rest-api.js</code> above trusts that every <code>POST</code> and <code>PUT</code> includes both <code>title</code> and <code>author</code>. In a real API, guard both handlers against missing or blank fields (and against a missing JSON body) before touching your data — Week 3.6 builds this into full validation:</p>
+      <script type="text/plain" class="code" data-lang="js" data-title="Validation guard for POST / PUT (pattern)">
+        const { title, author } = req.body || {};
+        if (!title || !author || !String(title).trim() || !String(author).trim()) {
+          return res.status(400).json({ error: 'Title and author are required' });
+        }
+      </script>
+      <details class="reveal wk2-breakdown">
+        <summary>Line-by-line &amp; parameter breakdown: validation guard</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const { title, author } = req.body || {};</code></td><td>Destructures <code>title</code> and <code>author</code> from <code>req.body</code>; falls back to <code>{}</code> so a missing body never throws a crash.</td></tr>
+          <tr><td>L2</td><td><code>if (!title || !author || !String(title).trim() || !String(author).trim()) {</code></td><td>Checks that both fields exist and are not blank or spaces-only after converting to string and trimming whitespace.</td></tr>
+          <tr><td>L3</td><td><code>return res.status(400).json({ error: 'Title and author are required' });</code></td><td>Replies <code>400 Bad Request</code> with a JSON explanation and exits the route handler early.</td></tr>
+          <tr><td>L4</td><td><code>}</code></td><td>Closes the <code>if</code> validation block.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>req.body || {}</code></td><td>Fallback expression</td><td>Guarantees destructuring sees an object even when <code>req.body</code> is <code>undefined</code>.</td></tr>
+          <tr><td><code>title / author</code></td><td>Args to String()</td><td>Safely coerced to strings before calling <code>.trim()</code> so non-string JSON values cannot throw.</td></tr>
+          <tr><td><code>400</code></td><td>Arg to res.status()</td><td>HTTP status code for Bad Request (invalid or incomplete client data).</td></tr>
+          <tr><td><code>{ error: 'Title and author are required' }</code></td><td>Arg to .json()</td><td>JSON error payload explaining what the client needs to fix.</td></tr>
+        </tbody>
+      </table></div>
+      </details>
+    </aside>
 
     <div class="fill" data-title="Complete the create handler" data-explain="A successful creation answers 201 and returns the new resource — including the id the server assigned, which the client could not have known beforehand.">
       <script type="text/plain">
@@ -637,6 +1000,34 @@ app.post('/api/books', (req, res) => {
         console.log(books);
       }
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>fetch()</code> — <code>.then()</code> vs <code>async/await</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>// Style 1: the .then() chain</code></td><td>Comment introducing promise-chaining syntax.</td></tr>
+          <tr><td>L2</td><td><code>fetch('/api/books')</code></td><td>Starts an HTTP <code>GET</code> request to <code>/api/books</code> on the same origin and returns a Promise resolving to a <code>Response</code>.</td></tr>
+          <tr><td>L3</td><td><code>.then((res) =&gt; res.json())</code></td><td>Runs when the response arrives; calls <code>res.json()</code>, which returns a second Promise that parses the JSON body.</td></tr>
+          <tr><td>L4</td><td><code>.then((books) =&gt; console.log(books));</code></td><td>Runs once JSON parsing finishes; logs the parsed JavaScript array of books.</td></tr>
+          <tr><td>L6</td><td><code>// Style 2: async and await, inside an async function</code></td><td>Comment introducing <code>async/await</code> syntax for the exact same network call.</td></tr>
+          <tr><td>L7</td><td><code>async function loadBooks() {</code></td><td>Declares an <code>async</code> function, allowing <code>await</code> inside its body (always returns a Promise).</td></tr>
+          <tr><td>L8</td><td><code>const res = await fetch('/api/books');</code></td><td>Pauses <code>loadBooks</code> until the HTTP response arrives, then assigns the <code>Response</code> object to <code>res</code>.</td></tr>
+          <tr><td>L9</td><td><code>const books = await res.json();</code></td><td>Pauses until the response body finishes parsing from JSON text into a JS array, assigning it to <code>books</code>.</td></tr>
+          <tr><td>L10</td><td><code>console.log(books);</code></td><td>Logs the parsed array of books.</td></tr>
+          <tr><td>L11</td><td><code>}</code></td><td>Closes <code>loadBooks</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/api/books'</code></td><td>1st arg to fetch()</td><td>Relative URL requested from the same origin (defaults to HTTP <code>GET</code> when no options object is passed).</td></tr>
+          <tr><td><code>res</code></td><td>Callback param of 1st .then()</td><td>Browser <code>Response</code> object holding status code, <code>ok</code> flag, headers, and body readers like <code>res.json()</code>.</td></tr>
+          <tr><td><code>books</code></td><td>Callback param of 2nd .then()</td><td>Parsed JavaScript array produced by <code>res.json()</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
 
     <h3>The <code>fetch()</code> pattern</h3>
     <p>The browser's built-in way to call an API is <code>fetch()</code>: you give it a URL, it asks the server, and it hands you back the response so your code can read the JSON and render it. This is the pattern you will run against your own Week 2 server — the same <code>rest-api.js</code> from Section 2.4, with the front end and the API served from the same origin:</p>
@@ -656,8 +1047,54 @@ app.post('/api/books', (req, res) => {
             li.append(strong, ' by ' + b.author);
             list.append(li);
           });
+        })
+        .catch((err) => {
+          console.error(err);
         });
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>app.js</code> (browser)</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>fetch('/api/books')</code></td><td>Sends <code>GET /api/books</code> to your Express server.</td></tr>
+          <tr><td>L2</td><td><code>.then((res) =&gt; {</code></td><td>Runs as soon as the server sends back HTTP response headers.</td></tr>
+          <tr><td>L3</td><td><code>if (!res.ok) throw new Error('Request failed: ' + res.status);</code></td><td>Checks whether the status code is in the 200–299 range; if not (e.g. 404 or 500), throws an Error that jumps straight to <code>.catch()</code>.</td></tr>
+          <tr><td>L4</td><td><code>return res.json();</code></td><td>Parses the JSON body and passes the resulting Promise to the next <code>.then()</code>.</td></tr>
+          <tr><td>L5</td><td><code>})</code></td><td>Closes the first <code>.then()</code> callback.</td></tr>
+          <tr><td>L6</td><td><code>.then((books) =&gt; {</code></td><td>Runs once the JSON array has been parsed into JavaScript objects.</td></tr>
+          <tr><td>L7</td><td><code>const list = document.getElementById('book-list');</code></td><td>Finds the <code>&lt;ul id="book-list"&gt;</code> element in the DOM.</td></tr>
+          <tr><td>L8</td><td><code>list.replaceChildren();</code></td><td>Clears any existing <code>&lt;li&gt;</code> items before re-rendering from fresh state.</td></tr>
+          <tr><td>L9</td><td><code>books.forEach((b) =&gt; {</code></td><td>Loops through each book object in the <code>books</code> array.</td></tr>
+          <tr><td>L10</td><td><code>const li = document.createElement('li');</code></td><td>Creates a new detached <code>&lt;li&gt;</code> element node.</td></tr>
+          <tr><td>L11</td><td><code>const strong = document.createElement('strong');</code></td><td>Creates a <code>&lt;strong&gt;</code> element for the bold book title.</td></tr>
+          <tr><td>L12</td><td><code>strong.textContent = b.title;</code></td><td>Sets the title safely as plain text (never interpreted as HTML markup).</td></tr>
+          <tr><td>L13</td><td><code>li.append(strong, ' by ' + b.author);</code></td><td>Inserts the <code>&lt;strong&gt;</code> node followed by a plain-text node <code>' by Author'</code> inside the <code>&lt;li&gt;</code>.</td></tr>
+          <tr><td>L14</td><td><code>list.append(li);</code></td><td>Attaches the finished <code>&lt;li&gt;</code> to the visible <code>&lt;ul&gt;</code> on the page.</td></tr>
+          <tr><td>L15</td><td><code>});</code></td><td>Closes the <code>forEach</code> callback.</td></tr>
+          <tr><td>L16</td><td><code>})</code></td><td>Closes the second <code>.then()</code> callback.</td></tr>
+          <tr><td>L17</td><td><code>.catch((err) =&gt; {</code></td><td>Catches both network failures (server unreachable) and any error thrown by line 3 or <code>res.json()</code>.</td></tr>
+          <tr><td>L18</td><td><code>console.error(err);</code></td><td>Logs the error in the browser DevTools console instead of leaving an unhandled promise rejection.</td></tr>
+          <tr><td>L19</td><td><code>});</code></td><td>Closes <code>.catch()</code> and ends the promise chain.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'/api/books'</code></td><td>Arg to fetch()</td><td>API endpoint URL returning the JSON array of books.</td></tr>
+          <tr><td><code>res</code></td><td>1st .then() parameter</td><td>Fetch <code>Response</code> object; <code>res.ok</code> is <code>true</code> for 2xx statuses, <code>res.status</code> is the numeric code.</td></tr>
+          <tr><td><code>'Request failed: ' + res.status</code></td><td>Arg to new Error()</td><td>Human-readable message stored on <code>err.message</code>.</td></tr>
+          <tr><td><code>books</code></td><td>2nd .then() parameter</td><td>Parsed JavaScript array of book objects.</td></tr>
+          <tr><td><code>'book-list'</code></td><td>Arg to document.getElementById()</td><td>Exact <code>id</code> attribute of the target <code>&lt;ul&gt;</code> element.</td></tr>
+          <tr><td><code>b</code></td><td>Callback param of .forEach()</td><td>One book object (<code>{ id, title, author }</code>) on each iteration.</td></tr>
+          <tr><td><code>'li' / 'strong'</code></td><td>Args to document.createElement()</td><td>HTML tag names to construct as live DOM nodes.</td></tr>
+          <tr><td><code>strong, ' by ' + b.author</code></td><td>Args to li.append()</td><td>One or more DOM nodes or plain strings appended in order (strings become safe text nodes).</td></tr>
+          <tr><td><code>err</code></td><td>Parameter of .catch()</td><td>The rejected <code>Error</code> object from either a network failure or a thrown status/parse error.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Read it as a pipeline. <code>fetch('/api/books')</code> sends <code>GET /api/books</code> to your server. The first <code>.then</code> runs when the response arrives and converts its body from JSON text into a JavaScript array with <code>res.json()</code>. The second <code>.then</code> receives that array — the exact JSON from Section 2.4 — and turns each book into an <code>&lt;li&gt;</code>. Adding a book is the same shape: <code>fetch</code> with <code>method: 'POST'</code> and a JSON body, then re-render from the updated state.</p>
     <aside class="callout warn">
       <strong>Two <code>fetch()</code> traps</strong>
@@ -674,11 +1111,11 @@ app.post('/api/books', (req, res) => {
     <div class="playground" data-title="Try it: render the book list, then add a book" data-height="300">
       <textarea data-lang="html">&lt;h1&gt;Book list&lt;/h1&gt;
 &lt;ul id="book-list"&gt;&lt;/ul&gt;
-&lt;div&gt;
+&lt;form id="add-form"&gt;
   &lt;label&gt;Title &lt;input id="new-title" type="text" placeholder="The Hobbit"&gt;&lt;/label&gt;
   &lt;label&gt;Author &lt;input id="new-author" type="text" placeholder="J.R.R. Tolkien"&gt;&lt;/label&gt;
-  &lt;button id="add-btn" type="button"&gt;Add book&lt;/button&gt;
-&lt;/div&gt;</textarea>
+  &lt;button id="add-btn" type="submit"&gt;Add book&lt;/button&gt;
+&lt;/form&gt;</textarea>
       <textarea data-lang="js">// In the real app this array arrives from fetch('/api/books').
 // Here it is the same JSON, held locally, because this page has no server.
 let books = [
@@ -701,7 +1138,8 @@ function render() {
   });
 }
 
-document.getElementById('add-btn').addEventListener('click', () => {
+document.getElementById('add-form').addEventListener('submit', (e) => {
+  e.preventDefault();
   const title = document.getElementById('new-title').value.trim();
   const author = document.getElementById('new-author').value.trim();
   if (!title || !author) return;
@@ -720,6 +1158,66 @@ render();</textarea>
       ]
       </script>
     </div>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: book list &amp; add-book playground (HTML + JS)</summary>
+      <h4>HTML tab — every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>HTML L1</td><td><code>&lt;h1&gt;Book list&lt;/h1&gt;</code></td><td>Main page heading.</td></tr>
+          <tr><td>HTML L2</td><td><code>&lt;ul id="book-list"&gt;&lt;/ul&gt;</code></td><td>Empty unordered list whose <code>id</code> lets JS find and populate it.</td></tr>
+          <tr><td>HTML L3</td><td><code>&lt;form id="add-form"&gt;</code></td><td>Form grouping the inputs and submit button so clicking the button OR pressing <strong>Enter</strong> fires one <code>submit</code> event.</td></tr>
+          <tr><td>HTML L4</td><td><code>&lt;label&gt;Title &lt;input id="new-title" type="text" placeholder="The Hobbit"&gt;&lt;/label&gt;</code></td><td>Accessible label wrapping the title text box (<code>placeholder</code> shows hint text when empty).</td></tr>
+          <tr><td>HTML L5</td><td><code>&lt;label&gt;Author &lt;input id="new-author" type="text" placeholder="J.R.R. Tolkien"&gt;&lt;/label&gt;</code></td><td>Accessible label wrapping the author text box.</td></tr>
+          <tr><td>HTML L6</td><td><code>&lt;button id="add-btn" type="submit"&gt;Add book&lt;/button&gt;</code></td><td>Submit button triggering the enclosing form's <code>submit</code> event.</td></tr>
+          <tr><td>HTML L7</td><td><code>&lt;/form&gt;</code></td><td>Closes the form.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>JS tab — every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>JS L1–L2</td><td><code>// In the real app this array arrives from fetch('/api/books')...</code></td><td>Comments explaining that this local array stands in for the server API.</td></tr>
+          <tr><td>JS L3–L6</td><td><code>let books = [ { id: 1, ... }, { id: 2, ... } ];</code></td><td>Client-side <strong>state</strong>: array holding the books currently displayed.</td></tr>
+          <tr><td>JS L7</td><td><code>let nextId = 3;</code></td><td>Counter assigning the next unique ID to newly added books.</td></tr>
+          <tr><td>JS L9</td><td><code>const list = document.getElementById('book-list');</code></td><td>Caches a reference to the <code>&lt;ul id="book-list"&gt;</code> element once.</td></tr>
+          <tr><td>JS L11</td><td><code>function render() {</code></td><td>Declares the render function that makes the screen match <code>books</code>.</td></tr>
+          <tr><td>JS L12</td><td><code>list.replaceChildren();</code></td><td>Empties the <code>&lt;ul&gt;</code> so re-rendering does not duplicate old items.</td></tr>
+          <tr><td>JS L13</td><td><code>books.forEach((b) =&gt; {</code></td><td>Iterates over every book object in state.</td></tr>
+          <tr><td>JS L14</td><td><code>const li = document.createElement('li');</code></td><td>Creates a new list item element.</td></tr>
+          <tr><td>JS L15</td><td><code>const strong = document.createElement('strong');</code></td><td>Creates a bold element for the title.</td></tr>
+          <tr><td>JS L16</td><td><code>strong.textContent = b.title;</code></td><td>Writes the title as plain text (safe against HTML injection).</td></tr>
+          <tr><td>JS L17</td><td><code>li.appendChild(strong);</code></td><td>Appends the <code>&lt;strong&gt;</code> title inside the <code>&lt;li&gt;</code>.</td></tr>
+          <tr><td>JS L18</td><td><code>li.appendChild(document.createTextNode(' by ' + b.author));</code></td><td>Creates an explicit plain-text node for <code>' by Author'</code> and appends it to the <code>&lt;li&gt;</code>.</td></tr>
+          <tr><td>JS L19</td><td><code>list.appendChild(li);</code></td><td>Adds the finished <code>&lt;li&gt;</code> to the page's <code>&lt;ul&gt;</code>.</td></tr>
+          <tr><td>JS L20</td><td><code>});</code></td><td>Closes the <code>forEach</code> callback.</td></tr>
+          <tr><td>JS L21</td><td><code>}</code></td><td>Closes <code>render()</code>.</td></tr>
+          <tr><td>JS L23</td><td><code>document.getElementById('add-form').addEventListener('submit', (e) =&gt; {</code></td><td>Listens for form submission (button click or Enter key).</td></tr>
+          <tr><td>JS L24</td><td><code>e.preventDefault();</code></td><td>Cancels the browser's default page-reloading form submit — essential for SPAs.</td></tr>
+          <tr><td>JS L25</td><td><code>const title = document.getElementById('new-title').value.trim();</code></td><td>Reads the title input and strips leading/trailing spaces.</td></tr>
+          <tr><td>JS L26</td><td><code>const author = document.getElementById('new-author').value.trim();</code></td><td>Reads the author input and trims whitespace.</td></tr>
+          <tr><td>JS L27</td><td><code>if (!title || !author) return;</code></td><td>Ignores blank submissions by exiting early if either field is empty.</td></tr>
+          <tr><td>JS L28</td><td><code>books.push({ id: nextId++, title: title, author: author });</code></td><td>Updates state by adding the new book object with an auto-incremented ID.</td></tr>
+          <tr><td>JS L29</td><td><code>render();</code></td><td>Redraws the <code>&lt;ul&gt;</code> from the updated state without reloading the page.</td></tr>
+          <tr><td>JS L30</td><td><code>document.getElementById('new-title').value = '';</code></td><td>Clears the title input box for the next entry.</td></tr>
+          <tr><td>JS L31</td><td><code>document.getElementById('new-author').value = '';</code></td><td>Clears the author input box.</td></tr>
+          <tr><td>JS L32</td><td><code>});</code></td><td>Closes the submit listener callback and <code>addEventListener()</code> call.</td></tr>
+          <tr><td>JS L34</td><td><code>render();</code></td><td>Initial render on page load so the two starter books appear immediately.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter, argument &amp; attribute</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>id / type / placeholder</code></td><td>HTML attributes</td><td><code>id</code> hooks elements to JS; <code>type="text"</code> / <code>type="submit"</code> control input &amp; button behavior; <code>placeholder</code> shows gray example text.</td></tr>
+          <tr><td><code>'book-list' / 'add-form' / 'new-title' / 'new-author'</code></td><td>Args to getElementById()</td><td>Element IDs locating the list, form, and text inputs in the document.</td></tr>
+          <tr><td><code>'submit'</code></td><td>1st arg to addEventListener()</td><td>Event name fired when the user clicks the submit button or presses Enter inside an input.</td></tr>
+          <tr><td><code>e</code></td><td>Event callback parameter</td><td><code>SubmitEvent</code> object provided by the browser; <code>e.preventDefault()</code> stops a full-page reload.</td></tr>
+          <tr><td><code>b</code></td><td>Callback param of .forEach()</td><td>Current book object in <code>books</code> during rendering.</td></tr>
+          <tr><td><code>' by ' + b.author</code></td><td>Arg to document.createTextNode()</td><td>Text string converted into a safe DOM text node (cannot execute HTML or scripts).</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Use it the way the checks cannot: type a title and an author, click <strong>Add book</strong>, and watch the list grow from 2 books to 3. Nothing reloaded. The state changed, <code>render()</code> ran again, and the screen followed the data — the entire SPA idea in one small page. Notice how <code>render()</code> builds each item: it creates real elements with <code>document.createElement</code> (a browser method that makes an element node) and sets their words with <code>textContent</code> (a property that inserts plain text, never markup), so a book title can never inject markup into the page — Week 4 returns to this attack. (The rendering logic in this playground was verified outside the browser before this page was published: the list renders exactly the two starter books, one add makes three, and blank entries are rejected.)</p>
 
     <h3>Components and state, in the small</h3>
@@ -735,6 +1233,33 @@ render();</textarea>
       // Rendering the list = applying the component to every item in the state:
       // books.forEach((b) => list.appendChild(bookItem(b)));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>bookItem</code> component pattern</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>function bookItem(book) {</code></td><td>Defines a reusable component function taking one <code>book</code> object and returning a DOM element.</td></tr>
+          <tr><td>L2</td><td><code>const li = document.createElement('li');</code></td><td>Creates the root <code>&lt;li&gt;</code> element for this component.</td></tr>
+          <tr><td>L3</td><td><code>const strong = document.createElement('strong');</code></td><td>Creates a <code>&lt;strong&gt;</code> element for the title.</td></tr>
+          <tr><td>L4</td><td><code>strong.textContent = book.title;</code></td><td>Safely sets the bold title text.</td></tr>
+          <tr><td>L5</td><td><code>li.append(strong, ' by ' + book.author);</code></td><td>Adds the bold title and plain-text author suffix inside the <code>&lt;li&gt;</code>.</td></tr>
+          <tr><td>L6</td><td><code>return li;</code></td><td>Returns the ready-to-insert DOM node to whoever called <code>bookItem</code>.</td></tr>
+          <tr><td>L7</td><td><code>}</code></td><td>Closes <code>bookItem</code>.</td></tr>
+          <tr><td>L8–L9</td><td><code>// books.forEach((b) =&gt; list.appendChild(bookItem(b)));</code></td><td>Comment showing how rendering the full list becomes one line: map each book <code>b</code> through <code>bookItem(b)</code> and append it.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>book</code></td><td>Parameter of bookItem()</td><td>A single book data object (<code>{ id, title, author }</code>) — the component's input data (called “props” in frameworks).</td></tr>
+          <tr><td><code>'li' / 'strong'</code></td><td>Args to createElement()</td><td>Tag names of the DOM nodes constructed by the component.</td></tr>
+          <tr><td><code>strong, ' by ' + book.author</code></td><td>Args to li.append()</td><td>Child node and text string appended in sequence.</td></tr>
+          <tr><td><code>b</code></td><td>Param in comment's forEach()</td><td>Each item from <code>books</code> passed into <code>bookItem(b)</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>And the add-book click is the full state cycle in four beats: <strong>read</strong> the input, <strong>update</strong> the state (push the new book), <strong>re-render</strong> from the state, and the <strong>screen follows</strong>. In the real app there is one extra beat at the front — <code>POST</code> the new book to the API and let the server assign its id — because the server, not the page, is the permanent home of the data. The page's state is a working copy; the API is the original. Keeping those two straight — who owns the truth, and how the copy refreshes — is most of front-end engineering.</p>
 
     <div class="match" data-title="Match each front-end term to its meaning">
@@ -773,11 +1298,11 @@ render();</textarea>
               <strong>{{ book.title }}</strong> by {{ book.author }}
             </li>
           </ul>
-          <div>
+          <form @submit.prevent="addBook">
             <label>Title <input v-model="newTitle" type="text" placeholder="The Hobbit"></label>
             <label>Author <input v-model="newAuthor" type="text" placeholder="J.R.R. Tolkien"></label>
-            <button type="button" @click="addBook">Add book</button>
-          </div>
+            <button type="submit">Add book</button>
+          </form>
         </div>
 
         <script>
@@ -793,8 +1318,12 @@ render();</textarea>
             },
             mounted() {
               fetch('/api/books')
-                .then((res) => res.json())
-                .then((books) => { this.books = books; });
+                .then((res) => {
+                  if (!res.ok) throw new Error('Request failed: ' + res.status);
+                  return res.json();
+                })
+                .then((books) => { this.books = books; })
+                .catch((err) => console.error(err));
             },
             methods: {
               addBook() {
@@ -806,12 +1335,16 @@ render();</textarea>
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({ title: title, author: author })
                 })
-                  .then((res) => res.json())
+                  .then((res) => {
+                    if (!res.ok) throw new Error('Request failed: ' + res.status);
+                    return res.json();
+                  })
                   .then((book) => {
                     this.books.push(book);
                     this.newTitle = '';
                     this.newAuthor = '';
-                  });
+                  })
+                  .catch((err) => console.error(err));
               }
             }
           }).mount('#app');
@@ -819,6 +1352,65 @@ render();</textarea>
       </body>
       </html>
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: Vue <code>public/index.html</code> (every line, directive &amp; parameter)</summary>
+      <h4>HTML &amp; Vue template (L1–L21)</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1–L3</td><td><code>&lt;!DOCTYPE html&gt; / &lt;html lang="en"&gt; / &lt;head&gt;</code></td><td>Standard HTML5 document declaration, English language attribute, and document head.</td></tr>
+          <tr><td>L4–L5</td><td><code>&lt;meta charset="utf-8"&gt; / &lt;title&gt;Book list — Vue version&lt;/title&gt;</code></td><td>Sets UTF-8 character encoding and the browser tab title.</td></tr>
+          <tr><td>L6</td><td><code>&lt;script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"&gt;&lt;/script&gt;</code></td><td>Loads Vue 3's global browser build from a CDN, creating the global <code>Vue</code> object with no build step.</td></tr>
+          <tr><td>L7–L8</td><td><code>&lt;/head&gt; / &lt;body&gt;</code></td><td>Ends the head and opens the visible page body.</td></tr>
+          <tr><td>L9</td><td><code>&lt;div id="app"&gt;</code></td><td>Root container that Vue will take control of when <code>.mount('#app')</code> runs.</td></tr>
+          <tr><td>L10–L11</td><td><code>&lt;h1&gt;Book list&lt;/h1&gt; / &lt;ul&gt;</code></td><td>Page heading and unordered list container.</td></tr>
+          <tr><td>L12</td><td><code>&lt;li v-for="book in books" :key="book.id"&gt;</code></td><td>Vue directive repeating this <code>&lt;li&gt;</code> once per item in reactive <code>books</code>; <code>:key</code> gives Vue a stable unique ID for efficient DOM updates.</td></tr>
+          <tr><td>L13</td><td><code>&lt;strong&gt;{{ book.title }}&lt;/strong&gt; by {{ book.author }}</code></td><td>Mustache interpolation (<code>{{ }}</code>) inserts each book's title and author safely as escaped text.</td></tr>
+          <tr><td>L14–L15</td><td><code>&lt;/li&gt; / &lt;/ul&gt;</code></td><td>Closes the repeated list item template and the list.</td></tr>
+          <tr><td>L16</td><td><code>&lt;form @submit.prevent="addBook"&gt;</code></td><td>Listens for form submit, automatically calls <code>event.preventDefault()</code> (the <code>.prevent</code> modifier), and invokes the <code>addBook</code> method.</td></tr>
+          <tr><td>L17</td><td><code>&lt;label&gt;Title &lt;input v-model="newTitle" type="text" placeholder="The Hobbit"&gt;&lt;/label&gt;</code></td><td>Two-way binds the title input to reactive state <code>newTitle</code>: typing updates state, and clearing state clears the box.</td></tr>
+          <tr><td>L18</td><td><code>&lt;label&gt;Author &lt;input v-model="newAuthor" type="text" placeholder="J.R.R. Tolkien"&gt;&lt;/label&gt;</code></td><td>Two-way binds the author input to reactive state <code>newAuthor</code>.</td></tr>
+          <tr><td>L19–L21</td><td><code>&lt;button type="submit"&gt;Add book&lt;/button&gt; / &lt;/form&gt; / &lt;/div&gt;</code></td><td>Submit button, closes the form, and closes the <code>#app</code> mount container.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Vue JavaScript (L23–L68)</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L23–L24</td><td><code>&lt;script&gt; / const { createApp } = Vue;</code></td><td>Opens the inline script and destructures <code>createApp</code> from the global <code>Vue</code> object loaded on line 6.</td></tr>
+          <tr><td>L26</td><td><code>createApp({</code></td><td>Creates a Vue application configured by the options object (<code>data</code>, <code>mounted</code>, <code>methods</code>).</td></tr>
+          <tr><td>L27–L33</td><td><code>data() { return { books: [], newTitle: '', newAuthor: '' }; },</code></td><td>Defines the component's reactive state: an initially empty <code>books</code> array plus empty strings for both form inputs.</td></tr>
+          <tr><td>L34</td><td><code>mounted() {</code></td><td>Lifecycle hook called automatically by Vue once right after <code>#app</code> renders into the page.</td></tr>
+          <tr><td>L35</td><td><code>fetch('/api/books')</code></td><td>Requests the starter book list from your Express API.</td></tr>
+          <tr><td>L36–L39</td><td><code>.then((res) =&gt; { if (!res.ok) throw ...; return res.json(); })</code></td><td>Verifies a 2xx HTTP status and parses the JSON response body.</td></tr>
+          <tr><td>L40</td><td><code>.then((books) =&gt; { this.books = books; })</code></td><td>Stores the fetched array in reactive state <code>this.books</code> — Vue sees the change and renders all <code>&lt;li&gt;</code> items automatically.</td></tr>
+          <tr><td>L41–L42</td><td><code>.catch((err) =&gt; console.error(err)); / },</code></td><td>Logs any network or HTTP error and closes <code>mounted()</code>.</td></tr>
+          <tr><td>L43–L44</td><td><code>methods: { / addBook() {</code></td><td>Defines actions the template can call; <code>addBook</code> runs when the form submits.</td></tr>
+          <tr><td>L45–L47</td><td><code>const title = this.newTitle.trim(); const author = ...; if (!title || !author) return;</code></td><td>Reads both reactive form fields via <code>this</code>, trims whitespace, and exits early if either is blank.</td></tr>
+          <tr><td>L48–L52</td><td><code>fetch('/api/books', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(...) })</code></td><td>Sends an HTTP <code>POST</code> request with a JSON content-type header and serialized JSON body containing the new book.</td></tr>
+          <tr><td>L53–L56</td><td><code>.then((res) =&gt; { if (!res.ok) throw ...; return res.json(); })</code></td><td>Checks that the server replied 2xx (<code>201 Created</code>) and parses the newly created book JSON (with its server-assigned <code>id</code>).</td></tr>
+          <tr><td>L57–L61</td><td><code>.then((book) =&gt; { this.books.push(book); this.newTitle = ''; this.newAuthor = ''; })</code></td><td>Appends the server's book to reactive <code>this.books</code> (auto-updating the list!) and resets both bound inputs to <code>''</code>.</td></tr>
+          <tr><td>L62–L64</td><td><code>.catch((err) =&gt; console.error(err)); / } / }</code></td><td>Logs any error, closes <code>addBook()</code>, and closes <code>methods</code>.</td></tr>
+          <tr><td>L65</td><td><code>}).mount('#app');</code></td><td>Closes the <code>createApp(...)</code> options object and attaches Vue to the <code>&lt;div id="app"&gt;</code> element.</td></tr>
+          <tr><td>L66–L68</td><td><code>&lt;/script&gt; / &lt;/body&gt; / &lt;/html&gt;</code></td><td>Closes the script, body, and HTML document.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every directive, option, parameter &amp; argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>v-for="book in books"</code></td><td>Vue loop directive</td><td>Iterates over reactive array <code>books</code>, exposing each element as the local template variable <code>book</code>.</td></tr>
+          <tr><td><code>:key="book.id"</code></td><td>Vue bound attribute</td><td>Shorthand for <code>v-bind:key</code>; gives Vue a unique stable identifier for each list item when re-rendering.</td></tr>
+          <tr><td><code>@submit.prevent="addBook"</code></td><td>Vue event directive</td><td>Shorthand for <code>v-on:submit</code> plus <code>.prevent</code> (calls <code>preventDefault()</code> automatically) invoking <code>addBook</code>.</td></tr>
+          <tr><td><code>v-model="newTitle" / "newAuthor"</code></td><td>Vue two-way binding</td><td>Keeps each <code>&lt;input&gt;</code> value and its matching property in <code>data()</code> synchronized in both directions.</td></tr>
+          <tr><td><code>method: 'POST'</code></td><td>Option in fetch() init object</td><td>Overrides <code>fetch()</code>'s default <code>GET</code> so Express routes the call to <code>app.post('/api/books')</code>.</td></tr>
+          <tr><td><code>headers: { 'Content-Type': 'application/json' }</code></td><td>Option in fetch() init object</td><td>Tells Express's <code>express.json()</code> middleware to parse the request body as JSON.</td></tr>
+          <tr><td><code>body: JSON.stringify({ title, author })</code></td><td>Option in fetch() init object</td><td>Converts the JS object into a JSON string so it can travel over HTTP.</td></tr>
+          <tr><td><code>res / books / book / err</code></td><td>Promise callback parameters</td><td>HTTP <code>Response</code>, fetched array of books, single newly created book returned by <code>POST</code>, and any caught <code>Error</code>.</td></tr>
+          <tr><td><code>'#app'</code></td><td>Arg to .mount()</td><td>CSS selector identifying the DOM container Vue manages.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Read it against the playground. The HTML inside <code>#app</code> is the <strong>template</strong>: the markup that describes the interface, with extra Vue attributes called <strong>directives</strong> (instructions to the framework, written as attributes starting with <code>v-</code>). <code>v-for</code> repeats the <code>&lt;li&gt;</code> once per book; the <code>{{ }}</code> pairs drop values into the page as text; <code>v-model</code> ties each input to a piece of state, two ways — typing updates the state, and clearing the state clears the input. The <code>data()</code> function returns the state, and <code>books</code> there is <strong>reactive</strong> state: data the framework watches, so when it changes, the page re-renders on its own. <code>mounted()</code> is a <strong>lifecycle hook</strong> — a function Vue calls for you at a set moment, here once, right after the app first appears — and it fetches <code>/api/books</code> from the same API as the rest of the week. The <code>addBook</code> method <code>POST</code>s the new book and pushes the book the server returns (with its real, server-assigned id) into <code>books</code>. Notice what is missing: there is no <code>render()</code> call anywhere, because nobody needs to make one.</p>
     <div class="table-wrap">
       <table class="data-table">
@@ -833,13 +1425,13 @@ render();</textarea>
     <p>Same page, same API, same state idea — the framework simply takes over the “keep the screen matched to the data” bookkeeping you did by hand. That trade is why frameworks exist, and why learning the vanilla version first was not wasted time: when a framework page misbehaves, the state underneath is still where you look.</p>
 
     <aside class="callout listen">
-  <strong>Hear it explained: SPAs and Fetch</strong>
-  <p>About four and a half minutes on why the page cannot reach into the server’s memory — and what crosses the counter instead.</p>
-  <audio controls preload="metadata" src="../audio/wk2-spa-fetch.mp3" style="width:100%"></audio>
-  <p class="small"><a href="../audio/wk2-spa-fetch-transcript.txt">Read the transcript</a> (text file).</p>
-</aside>
+      <strong>Hear it explained: SPAs and Fetch</strong>
+      <p>About four and a half minutes on why the page cannot reach into the server’s memory — and what crosses the counter instead.</p>
+      <audio controls preload="metadata" src="../audio/wk2-spa-fetch.mp3"></audio>
+      <p class="small"><a href="../audio/wk2-spa-fetch-transcript.txt">Read the transcript</a> (text file).</p>
+    </aside>
 
-  <div class="quiz" data-title="Check your understanding: single-page apps">
+    <div class="quiz" data-title="Check your understanding: single-page apps">
       <script type="application/json">
       [
         {"q": "What makes an app a *single-page* application?", "shuffle": true, "choices": ["It has only one feature", "One HTML page loads once; JavaScript re-renders parts of it and gets data from an API", "It is served by a single server file", "It only works on one browser"], "answer": 1, "explain": "No full-page reloads. Navigation and updates are redraws driven by JavaScript, fed with JSON from API calls."},
@@ -888,6 +1480,38 @@ render();</textarea>
 
       module.exports = router;
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>routes/books.js</code></summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express so we can construct a router.</td></tr>
+          <tr><td>L2</td><td><code>const router = express.Router();</code></td><td>Creates a mini-application router that holds routes and middleware for one resource.</td></tr>
+          <tr><td>L4–L7</td><td><code>let books = [ { id: 1, ... }, { id: 2, ... } ];</code></td><td>Resource data array encapsulated inside the books router module.</td></tr>
+          <tr><td>L8</td><td><code>let nextId = 3;</code></td><td>Next-ID counter for new books.</td></tr>
+          <tr><td>L10</td><td><code>// Mounted at /api/books, so '/' here means GET /api/books</code></td><td>Explains that router paths are relative to the mount prefix in <code>app.js</code>.</td></tr>
+          <tr><td>L11–L13</td><td><code>router.get('/', (req, res) =&gt; { res.json(books); });</code></td><td>Handles <code>GET /api/books</code> (prefix <code>/api/books</code> + relative <code>/</code>) and returns the JSON array.</td></tr>
+          <tr><td>L15</td><td><code>// '/:id' here means GET /api/books/:id</code></td><td>Explains relative parameterized path matching.</td></tr>
+          <tr><td>L16</td><td><code>router.get('/:id', (req, res) =&gt; {</code></td><td>Handles <code>GET /api/books/:id</code>, capturing the ID into <code>req.params.id</code>.</td></tr>
+          <tr><td>L17</td><td><code>const book = books.find((b) =&gt; b.id === Number(req.params.id));</code></td><td>Converts string param to number and locates the matching book.</td></tr>
+          <tr><td>L18</td><td><code>if (!book) return res.status(404).json({ error: 'Book not found' });</code></td><td>Sends <code>404</code> JSON and exits if no book matched.</td></tr>
+          <tr><td>L19–L20</td><td><code>res.json(book); / });</code></td><td>Sends the found book as JSON and closes the route.</td></tr>
+          <tr><td>L22</td><td><code>// POST, PUT and DELETE move here too, unchanged.</code></td><td>Notes that the remaining CRUD handlers simply swap <code>app.</code> for <code>router.</code> and strip <code>/api/books</code> from their paths.</td></tr>
+          <tr><td>L24</td><td><code>module.exports = router;</code></td><td>Exports the configured router so <code>app.js</code> can import it with <code>require('./routes/books')</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>express.Router()</code></td><td>Factory call</td><td>Creates an isolated Express router object supporting <code>.get()</code>, <code>.post()</code>, <code>.put()</code>, <code>.delete()</code>, and <code>.use()</code>.</td></tr>
+          <tr><td><code>'/' / '/:id'</code></td><td>1st args to router.get()</td><td>Relative paths appended onto whatever prefix <code>app.js</code> passes to <code>app.use(prefix, booksRouter)</code>.</td></tr>
+          <tr><td><code>req, res, b, 404</code></td><td>Handler & array parameters</td><td>Identical to <code>rest-api.js</code>: incoming request, outgoing response, current book item in <code>.find()</code>, and HTTP 404 status.</td></tr>
+          <tr><td><code>module.exports</code></td><td>CommonJS export target</td><td>The value returned when another file calls <code>require('./routes/books')</code>.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>The main file then shrinks to wiring: build the app, install the global middleware, and mount each router at its prefix with <code>app.use()</code> — the same <code>app.use()</code> from Section 2.2, now carrying a router instead of a single function:</p>
     <script type="text/plain" class="code" data-lang="js" data-title="app.js (excerpt)">
       const express = require('express');
@@ -900,6 +1524,31 @@ render();</textarea>
 
       app.listen(3000, () => console.log('Listening on port 3000'));
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: <code>app.js</code> wiring</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>const express = require('express');</code></td><td>Loads Express.</td></tr>
+          <tr><td>L2</td><td><code>const booksRouter = require('./routes/books');</code></td><td>Imports the router exported by <code>routes/books.js</code> (the leading <code>./</code> tells Node it is your own local file, not an npm package).</td></tr>
+          <tr><td>L4</td><td><code>const app = express();</code></td><td>Creates the main Express application.</td></tr>
+          <tr><td>L5</td><td><code>app.use(express.json());</code></td><td>Installs JSON body parsing globally before mounting any routers.</td></tr>
+          <tr><td>L7</td><td><code>app.use('/api/books', booksRouter);</code></td><td>Mounts the books router at <code>/api/books</code> — Express strips that prefix before handing matching requests to <code>booksRouter</code>.</td></tr>
+          <tr><td>L9</td><td><code>app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></td><td>Starts listening on port <code>3000</code>.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>'./routes/books'</code></td><td>Arg to require()</td><td>Relative path to your own module file (Node automatically resolves the <code>.js</code> extension).</td></tr>
+          <tr><td><code>'/api/books'</code></td><td>1st arg to app.use()</td><td>Mount prefix shared by every route defined inside <code>booksRouter</code>.</td></tr>
+          <tr><td><code>booksRouter</code></td><td>2nd arg to app.use()</td><td>The Express router instance returned by <code>routes/books.js</code>.</td></tr>
+          <tr><td><code>3000, callback</code></td><td>Args to app.listen()</td><td>Port number and startup callback.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>Be clear about what changed and what did not: <strong>only the filing changed</strong>. The reorganized API answers identically to Section 2.4 — the same requests return the same verified responses, the same statuses, the same JSON — because the handlers themselves were not rewritten, just moved. A <code>GET /api/books/99</code> still returns <code>{"error":"Book not found"}</code> with status 404. When a refactor changes no behavior, that sameness is the success criterion, and the captured session in Section 2.4 is your checklist.</p>
 
     <h3>The last two stations: the 404 handler and the error handler</h3>
@@ -910,6 +1559,27 @@ render();</textarea>
         res.status(404).json({ error: 'Not found' });
       });
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: 404 catch-all middleware</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.use((req, res) =&gt; {</code></td><td>Registers a path-less middleware at the very end of all routes; only requests that matched nothing upstream reach it.</td></tr>
+          <tr><td>L2</td><td><code>res.status(404).json({ error: 'Not found' });</code></td><td>Sends HTTP status <code>404 Not Found</code> with a consistent JSON error body (no <code>next()</code> needed because this ends the request).</td></tr>
+          <tr><td>L3</td><td><code>});</code></td><td>Closes the middleware and <code>app.use()</code> call.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>req, res</code></td><td>Middleware parameters</td><td>Incoming Request and outgoing Response objects (<code>next</code> is omitted because every request reaching here is answered with 404).</td></tr>
+          <tr><td><code>404</code></td><td>Arg to res.status()</td><td>HTTP status code signaling no route matched the requested URL.</td></tr>
+          <tr><td><code>{ error: 'Not found' }</code></td><td>Arg to .json()</td><td>JSON error object returned to API clients instead of Express's default HTML 404 page.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Real output</strong> — captured by running the organized app assembled from this section's excerpts (Node 26, Express 5). Compare the two 404s: book 99 matches a route but names no book, while <code>/nope</code> matches nothing at all and falls through to this last station:</p>
     <div class="output wk2-output">$ curl http://localhost:3000/api/books/99 -w " [status %{http_code}]"
 {"error":"Book not found"} [status 404]
@@ -925,6 +1595,31 @@ Listening on port 3000</div>
         res.status(500).json({ error: 'Internal server error' });
       });
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: 4-argument error-handling middleware</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.use((err, req, res, next) =&gt; {</code></td><td>Registers Express error-handling middleware — Express identifies it strictly by having <strong>all 4 parameters</strong> in its signature.</td></tr>
+          <tr><td>L2</td><td><code>console.error(err);</code></td><td>Logs the full error and stack trace on your server console so you can debug it privately.</td></tr>
+          <tr><td>L3</td><td><code>res.status(500).json({ error: 'Internal server error' });</code></td><td>Sends a calm, generic <code>500</code> JSON response to the client without leaking internal code paths or stack traces.</td></tr>
+          <tr><td>L4</td><td><code>});</code></td><td>Closes the error-handling middleware.</td></tr>
+        </tbody>
+      </table></div>
+      <h4>Every parameter & argument</h4>
+      <div class="table-wrap"><table class="data-table wk2-params">
+        <thead><tr><th scope="col">Parameter / Argument</th><th scope="col">Kind</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>err</code></td><td>1st parameter (required!)</td><td>The Error object passed to <code>next(err)</code>, thrown synchronously in a route, or rejected by an <code>async</code> handler in Express 5.</td></tr>
+          <tr><td><code>req</code></td><td>2nd parameter</td><td>The Request object that triggered the failure.</td></tr>
+          <tr><td><code>res</code></td><td>3rd parameter</td><td>The Response object used to send the <code>500</code> JSON reply.</td></tr>
+          <tr><td><code>next</code></td><td>4th parameter (required!)</td><td>Must stay in the parameter list even if unused — without 4 parameters, Express treats the function as ordinary middleware and never routes errors to it!</td></tr>
+          <tr><td><code>500</code></td><td>Arg to res.status()</td><td>HTTP status code for Internal Server Error (something broke on the server side).</td></tr>
+          <tr><td><code>{ error: 'Internal server error' }</code></td><td>Arg to .json()</td><td>Safe generic JSON message returned to the client.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p class="wk2-cap"><strong>Expected output</strong> — this pattern is shown as the standard shape rather than a fresh capture: with this handler in place, a handler that fails produces one error logged on the server console and a <code>500</code> response whose JSON body is <code>{"error":"Internal server error"}</code>. (The API-level error you have already seen verified is the 404 JSON from Section 2.4: <code>{"error":"Book not found"}</code>.) The client never receives the stack trace — that stays in your server log, where it helps you and leaks nothing.</p>
     <p>One modern convenience belongs here. In Express 5, if an <strong>async handler</strong> — a handler written as an <code>async</code> function, so it returns a promise (Section 2.5) — has that promise reject (the async version of throwing an error), Express forwards the error to the error-handling middleware automatically. <code>try</code>/<code>catch</code> is still needed for errors thrown later inside plain <strong>callbacks</strong> — functions you hand to other code, to be run whenever some work finishes, like a timer firing or a file read completing — which no framework can catch for you.</p>
     <aside class="callout tip">
@@ -938,7 +1633,7 @@ Listening on port 3000</div>
     </aside>
     <p>Put the week's architecture together and the line reads: global middleware (logger, body translators, static files) at the top, routers in the middle, then the 404 handler, then the error handler, last of all. Every request has a defined path through the app — including the requests that fail.</p>
     <p>On disk, the organized app looks like this — small files, each named for the one thing it holds:</p>
-    <script type="text/plain" class="code" data-lang="js" data-title="Project layout">
+    <script type="text/plain" class="code" data-lang="text" data-title="Project layout">
       app.js            the wiring: middleware, mounts, listen
       routes/
         books.js      the books router (Section 2.4's handlers, moved)
@@ -947,6 +1642,22 @@ Listening on port 3000</div>
         index.html    the single-page front end (Section 2.5)
         app.js        its browser JavaScript: fetch + render
     </script>
+    <details class="reveal wk2-breakdown">
+      <summary>Line-by-line &amp; parameter breakdown: project folder &amp; file layout</summary>
+      <h4>Every line</h4>
+      <div class="table-wrap"><table class="data-table wk2-lines">
+        <thead><tr><th scope="col">Line</th><th scope="col">Code</th><th scope="col">What it does</th></tr></thead>
+        <tbody>
+          <tr><td>L1</td><td><code>app.js</code></td><td>Entry point you start with <code>node app.js</code>: creates the Express app, installs global middleware, mounts routers, registers 404/error handlers, and listens on port 3000.</td></tr>
+          <tr><td>L2</td><td><code>routes/</code></td><td>Folder containing one Express router module per API resource.</td></tr>
+          <tr><td>L3</td><td><code>routes/books.js</code></td><td>Exports the <code>books</code> router (all five CRUD routes from Section 2.4 with paths relative to <code>/api/books</code>).</td></tr>
+          <tr><td>L4</td><td><code>routes/users.js</code></td><td>Where a second resource router (e.g. <code>/api/users</code>) goes as your app grows.</td></tr>
+          <tr><td>L5</td><td><code>public/</code></td><td>Static assets folder served by <code>app.use(express.static('public'))</code>.</td></tr>
+          <tr><td>L6</td><td><code>public/index.html</code></td><td>The single HTML page loaded by the browser when visiting <code>/</code>.</td></tr>
+          <tr><td>L7</td><td><code>public/app.js</code></td><td>Client-side JavaScript running in the browser to call <code>fetch()</code> and re-render state.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
     <p>That layout is the bridge to the rest of the course. Week 3 swaps the array inside <code>routes/books.js</code> for a real database without touching a single URL. Week 4 adds an authentication router and a gatekeeping middleware in front of the others. Because the filing is clean, each of those changes lands in exactly one place.</p>
 
     <div class="order" data-title="Put the app file in order">
@@ -1018,7 +1729,7 @@ Listening on port 3000</div>
       </div>
       <ol class="steps">
         <li><p><strong>The front end asks.</strong> The click handler sends <code>fetch('/api/books', { method: 'POST', ... })</code> with the new book as a JSON body. The page does not reload; the request travels in the background (Section 2.5).</p></li>
-        <li><p><strong>The line processes it.</strong> On the server, morgan logs the request, then <code>express.json()</code> translates the JSON body into <code>req.body</code> and calls <code>next()</code>. Static middleware finds no matching file and passes it on (Sections 2.2 and 2.3).</p></li>
+        <li><p><strong>The line processes it.</strong> On the server, morgan starts timing the request (and will write the log line once the response finishes), then <code>express.json()</code> translates the JSON body into <code>req.body</code> and calls <code>next()</code>. Static middleware finds no matching file and passes it on (Sections 2.2 and 2.3).</p></li>
         <li><p><strong>The router handles it.</strong> The request reaches the books router mounted at <code>/api/books</code>; its <code>POST /</code> handler reads <code>req.body.title</code> and <code>req.body.author</code>, assigns the next id, and stores the book (Sections 2.4 and 2.6).</p></li>
         <li><p><strong>The API answers.</strong> The handler replies <code>201 Created</code> with the new book — including its server-assigned id — as JSON. If the book had not existed or the data were bad, the same machinery would have produced the JSON 404 or a 400 instead.</p></li>
         <li><p><strong>The screen follows.</strong> Back in the browser, the <code>fetch()</code> promise resolves, the code adds the returned book to its state, and <code>render()</code> redraws the list — now three books, exactly as in the Section 2.5 playground. One click used every idea in the week.</p></li>
@@ -1078,5 +1789,28 @@ Listening on port 3000</div>
     </div>
   </section>
 </main>
+<script>
+  WD1.ready(() => {
+    const btn = document.getElementById('wk2-toggle-all');
+    if (!btn) return;
+    const boxes = () => Array.from(document.querySelectorAll('details.wk2-breakdown'));
+    function sync() {
+      const all = boxes();
+      const allOpen = all.length > 0 && all.every((d) => d.open);
+      btn.setAttribute('aria-expanded', String(allOpen));
+      btn.textContent = allOpen ? 'Collapse all code breakdowns' : 'Expand all code breakdowns';
+    }
+    btn.addEventListener('click', () => {
+      const all = boxes();
+      const openNext = !all.every((d) => d.open);
+      all.forEach((d) => { d.open = openNext; });
+      sync();
+    });
+    document.addEventListener('toggle', (e) => {
+      if (e.target && e.target.classList && e.target.classList.contains('wk2-breakdown')) sync();
+    }, true);
+    sync();
+  });
+</script>
 </body>
 </html>

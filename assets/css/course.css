@@ -599,6 +599,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .callout.warn::before { content: "!"; background: var(--warn-soft); color: var(--warn); }
 .callout.try::before { content: "›_"; font-size: .66rem; background: var(--ink); color: var(--bg); }
 .callout.listen::before { content: "♪"; font-size: .66rem; background: var(--surface-3); color: var(--ink-2); }
+.callout.listen audio { width: 100%; }
 .callout.project::before { content: "★"; background: var(--visited-soft); color: var(--visited); }
 .callout.project { border-color: color-mix(in srgb, var(--visited) 35%, var(--line)); }
 
