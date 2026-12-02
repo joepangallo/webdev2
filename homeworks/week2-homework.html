@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Week 2 Homework — Routing, Middleware &amp; REST APIs</title>
+<style>
+  :root { --ink:#1a1a1a; --accent:#0b5394; --rule:#c9d4e0; --code-bg:#f4f6f8; --warn-bg:#fdf3e3; --warn-border:#d9a441; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); line-height: 1.55; max-width: 880px; margin: 0 auto; padding: 32px 24px 64px; background: #fff; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 4px; }
+  h2 { font-size: 1.35rem; color: var(--accent); border-bottom: 2px solid var(--rule); padding-bottom: 4px; margin-top: 40px; }
+  h3 { font-size: 1.08rem; margin-top: 26px; }
+  .course { font-size: 1.05rem; color: #444; margin: 0 0 18px; }
+  .meta { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 18px; margin: 18px 0; background: #fbfcfe; }
+  .meta p { margin: 4px 0; }
+  .callout { border-left: 4px solid var(--warn-border); background: var(--warn-bg); padding: 10px 16px; margin: 18px 0; }
+  .callout strong { display: block; margin-bottom: 2px; }
+  .pts { font-weight: bold; color: var(--accent); }
+  .q { margin: 14px 0; }
+  .q .stem { margin-bottom: 4px; }
+  pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; break-inside: avoid; font-size: 0.86rem; line-height: 1.45; }
+  code { font-family: 'Consolas', 'Menlo', 'Courier New', monospace; font-size: 0.92em; }
+  pre code { font-size: 1em; }
+  table { border-collapse: collapse; margin: 12px 0; }
+  th, td { border: 1px solid var(--rule); padding: 6px 12px; text-align: left; }
+  th { background: var(--code-bg); }
+  .nameline { display: flex; gap: 32px; margin: 14px 0 4px; flex-wrap: wrap; }
+  .nameline span { border-bottom: 1px solid #888; min-width: 240px; padding-bottom: 2px; }
+  ul, ol { margin: 8px 0 8px 22px; padding: 0; }
+  li { margin: 4px 0; }
+  .small { font-size: 0.92rem; color: #444; }
+  @media print {
+    body { padding: 0; max-width: none; }
+    pre, .meta, .callout { break-inside: avoid; }
+    h2 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Week 2 Homework — Routing, Middleware &amp; REST APIs</h1>
+<p class="course">Web Development II · Week 2 of 4 · 100 points</p>
+
+<div class="nameline">
+  <span>Name: </span>
+  <span>Date: </span>
+</div>
+
+<div class="meta">
+  <p><strong>What this covers:</strong> everything from Week 2 of the course site — routing in depth (route parameters and query strings), middleware and the assembly line, built-in and third-party middleware, RESTful API design with JSON and status codes, single-page front ends that consume APIs, and organizing an app with routers and error handlers.</p>
+  <p><strong>Tools you need:</strong> the same <code>week1-hw</code> project and repository from Week 1 — this homework grows that one app, in the same <code>server.js</code>. Node.js 26 and Express 5 are already installed from Week 1; Part C adds one package (<code>morgan</code>) with npm. Run this homework's <code>curl</code> commands in the same bash-style terminal you used in Week 1 (for example Git Bash on Windows) — the single-quoted JSON bodies in Part E do not work in cmd or PowerShell.</p>
+  <p><strong>Estimated time:</strong> about 5–6 hours. Start early — several parts ask you to run requests, observe what actually happens, and explain it, which cannot be done in one rushed sitting.</p>
+  <p><strong>Your personal port:</strong> the same port as Week 1 — <strong>PORT = 3000 + the last two digits of your student ID</strong>. Your port must be the same in your code, your terminal output, and your screenshots. Wherever this homework says "your port," it means that number.</p>
+</div>
+
+<div class="callout">
+  <strong>Read this first — how to work and submit</strong>
+  Open this file in your browser to read it. <strong>Do not type your answers into this HTML file.</strong> Write your answers in a separate document with the part and question numbers labeled (A1, A2, B1, …) — a Word file, a PDF, or Markdown, committed to the repo; if you write in Google Docs, download it as .docx or PDF first, because a Docs link is not a file in your repo. The deliverable is a <strong>repo link</strong>: keep everything for this homework in the same repository as Week 1 and submit the link to it in the Blackboard submission text box — do <strong>not</strong> paste code into the Blackboard text box, which destroys indentation and changes quotes. Your repository will contain: (1) your answers document, (2) your <code>server.js</code>, (3) your <code>routes/books.js</code> (Part E), (4) your <code>public/</code> folder (Part E), (5) your <code>package.json</code> and <code>package-lock.json</code>, and (6) any screenshots or pasted terminal output a question asks for. Make sure the repository is public, or shared so your instructor can open it, and <strong>never include <code>node_modules</code></strong> or any real secret (personal password, private token, or API key) in it. (The course demo token <code>let-me-in</code> in Part D is a public classroom value, not a real secret — it belongs in your code.)
+</div>
+
+<div class="callout">
+  <strong>Honesty and AI policy</strong>
+  You may use the course site, your notes, and documentation freely. If you use an AI assistant, it may explain concepts and help you understand an error message, but the code and answers you submit must be yours, and you must be able to explain every line. Be aware: several questions ask for output from <em>your</em> machine, on <em>your</em> port, with <em>your</em> name in the request — that evidence cannot be copied. In Week 3, each student will spend a few minutes walking the instructor through their <code>server.js</code> live and making a one-line change on the spot. If you cannot explain it, it does not count as your work.
+</div>
+
+<h2>Part A — Concepts, Applied <span class="pts">(10 points)</span></h2>
+<p>Short answers: 2–4 sentences each unless a question says otherwise. Definitions copied from the site earn no credit — every question asks you to <em>use</em> the idea.</p>
+
+<div class="q"><p class="stem"><strong>A1. Which thing, or how to deliver it? (2 pts)</strong> Week 2's rule of thumb: a value that says <em>which</em> resource a request is about belongs in the path as a route parameter; a value that tunes <em>how</em> the resource is delivered belongs in the query string. For each address, name the bolded value's kind — <strong>route parameter</strong> or <strong>query string</strong> — with a one-line reason: (a) the <strong>2</strong> in <code>/api/books/2</code> (the route is <code>/api/books/:id</code>); (b) the <strong>sort=title</strong> in <code>/api/books?sort=title</code>; (c) the <strong>ada</strong> in <code>/profiles/ada</code> (the route is <code>/profiles/:name</code>); (d) the <strong>page=3</strong> in <code>/articles?page=3</code>.</p></div>
+
+<div class="q"><p class="stem"><strong>A2. Trace one request down the line. (2 pts)</strong> An app registers, in this order: (1) a logger middleware, (2) <code>express.json()</code>, (3) a checker middleware that rejects requests with a missing <code>x-token</code> header by answering 403 itself, (4) the route <code>POST /api/books</code>. A POST arrives at <code>/api/books</code> with a JSON body but <em>no</em> token header. (a) List every function that runs, in order. (b) Who sends the response, and what status? (c) The route handler never runs — which of the middleware's two exits did the checker take, and what is the other exit called?</p></div>
+
+<div class="q"><p class="stem"><strong>A3. Fix the verb URLs. (2 pts)</strong> These four addresses break REST design — each one puts a verb in the URL. Rewrite each as a RESTful pair (method + URL) for the books API, using only the methods the Part B listing uses: (a) <code>GET /getBook?id=3</code> (b) <code>POST /api/books/3/delete</code> (c) <code>GET /api/books/update/3</code> (d) <code>POST /createBook</code>.</p></div>
+
+<div class="q"><p class="stem"><strong>A4. Pick the status code. (2 pts)</strong> For each outcome, give the one correct status code, chosen from: 200, 201, 204, 400, 404, 500. (a) A POST successfully creates a new book. (b) A DELETE successfully removes a book, and there is nothing to send back. (c) A client asks for book 99, which does not exist. (d) The client's submitted data fails the server's validation. (e) The server's own code throws an error while handling the request.</p></div>
+
+<div class="q"><p class="stem"><strong>A5. The screen is a function of the state. (2 pts)</strong> In the Section 2.5 book page, a visitor types a title and author and clicks <strong>Add book</strong>. (a) Put these four beats in order and name where the new book's <code>id</code> comes from: the state is updated · the list re-renders · the browser sends a POST to the API · the server stores the book and answers with it as JSON. (b) In one or two sentences: why does the new book appear on the page with no reload? Then name, separately: what determines the visible list, and where the collection itself is kept while the server runs — who owns the truth, the page's state or the API?</p></div>
+
+<h2>Part B — Reading Real Code: the Books API <span class="pts">(15 points)</span></h2>
+<p>This is the course site's complete book API from Section 2.4, exactly as published. Line numbers are shown so questions can point at exact lines. Each question starts from a freshly started server, so the collection holds exactly the two starter books, unless the question says otherwise.</p>
+
+<pre><code> 1  const express = require('express');
+ 2  const app = express();
+ 3  app.use(express.json());
+ 4
+ 5  let books = [
+ 6    { id: 1, title: 'Dune', author: 'Frank Herbert' },
+ 7    { id: 2, title: 'Emma', author: 'Jane Austen' }
+ 8  ];
+ 9  let nextId = 3;
+10
+11  app.get('/api/books', (req, res) =&gt; {
+12    res.json(books);
+13  });
+14
+15  app.get('/api/books/:id', (req, res) =&gt; {
+16    const book = books.find((b) =&gt; b.id === Number(req.params.id));
+17    if (!book) return res.status(404).json({ error: 'Book not found' });
+18    res.json(book);
+19  });
+20
+21  app.post('/api/books', (req, res) =&gt; {
+22    const book = { id: nextId++, title: req.body.title, author: req.body.author };
+23    books.push(book);
+24    res.status(201).json(book);
+25  });
+26
+27  app.put('/api/books/:id', (req, res) =&gt; {
+28    const book = books.find((b) =&gt; b.id === Number(req.params.id));
+29    if (!book) return res.status(404).json({ error: 'Book not found' });
+30    book.title = req.body.title;
+31    book.author = req.body.author;
+32    res.json(book);
+33  });
+34
+35  app.delete('/api/books/:id', (req, res) =&gt; {
+36    const i = books.findIndex((b) =&gt; b.id === Number(req.params.id));
+37    if (i === -1) return res.status(404).json({ error: 'Book not found' });
+38    books.splice(i, 1);
+39    res.status(204).send();
+40  });
+41
+42  app.listen(3000, () =&gt; console.log('Listening on port 3000'));</code></pre>
+
+<div class="q"><p class="stem"><strong>B1. Two reads. (3 pts)</strong> Give the <strong>status code</strong> and the <strong>exact response body</strong> for each: (a) <code>GET /api/books</code> (b) <code>GET /api/books/2</code>. For (b), also name the line number where the matching book is found.</p></div>
+
+<div class="q"><p class="stem"><strong>B2. One creation. (3 pts)</strong> A client sends <code>POST /api/books</code> with the header <code>Content-Type: application/json</code> and the JSON body <code>{"title":"The Hobbit","author":"J.R.R. Tolkien"}</code>. (a) Give the status code and the exact response body. (b) Line 22 does two things with <code>nextId</code> — what are they, and what will the <em>next</em> created book's id be? (c) Which line made it possible for the handler to read <code>req.body.title</code> at all?</p></div>
+
+<div class="q"><p class="stem"><strong>B3. Two requests for a book that is not there. (3 pts)</strong> (a) <code>GET /api/books/99</code>: give the status and exact body, and the line number that sends them. (b) <code>DELETE /api/books/99</code>: give the status and exact body. (c) The two answers carry the same body — but they were sent by different handlers. In one sentence each: what did each handler check that came up empty?</p></div>
+
+<div class="q"><p class="stem"><strong>B4. The string trap. (3 pts)</strong> Suppose line 16 read <code>books.find((b) =&gt; b.id === req.params.id)</code> — the <code>Number(...)</code> conversion removed, everything else unchanged. (a) What would <code>GET /api/books/2</code> return now — status and body? (b) Explain the failure in one or two sentences, naming the two types being compared. (c) Values in <code>req.query</code> are also always strings — why doesn't <code>/greet</code> (Section 2.1's route, which builds a greeting string from the query value <code>name</code>) need <code>Number(...)</code> the way <code>GET /api/books/:id</code> does?</p></div>
+
+<div class="q"><p class="stem"><strong>B5. Trace the whole session. (3 pts)</strong> Starting from the two starter books, these requests run in order against the listing: (1) the POST from B2; (2) <code>PUT /api/books/1</code> with body <code>{"title":"Dune (revised)","author":"Frank Herbert"}</code>; (3) <code>DELETE /api/books/2</code>. (a) After all three, a final <code>GET /api/books</code> runs — write its exact response body. (b) For request (3), give the status code and say exactly what the client receives as a body. (c) Which single line number is responsible for book 1's new title?</p></div>
+
+<h2>Part C — Middleware Shelves, the Diary, and Versions <span class="pts">(15 points)</span></h2>
+<p>Work in your existing <code>week1-hw</code> project from Week 1. Everything in this part prepares the app that Parts D and E build.</p>
+
+<div class="q"><p class="stem"><strong>C1. Install the diary. (3 pts)</strong> In your <code>week1-hw</code> folder, run <code>npm install morgan</code>. Submit: (a) the exact command you ran; (b) the <code>morgan</code> line that appeared in your <code>package.json</code> under <code>dependencies</code>, pasted exactly; (c) the exact version npm installed (without the <code>^</code>), as shown in your <code>package-lock.json</code> — the <code>"version"</code> recorded for <code>node_modules/morgan</code> (or from running <code>npm list morgan</code>).</p></div>
+
+<div class="q"><p class="stem"><strong>C2. Three shelves. (4 pts)</strong> Section 2.3 sorts middleware by where it comes from: <strong>built into Express</strong>, <strong>third-party</strong> (an npm package), or <strong>your own</strong> (a function you wrote). For each of these four, name its shelf, with a one-line reason: (a) <code>express.static</code> (b) <code>morgan</code> (c) <code>express.urlencoded</code> (d) the <code>requireToken</code> gatekeeper function from Section 2.2. (1 pt each.)</p></div>
+
+<div class="q"><p class="stem"><strong>C3. Read the diary. (4 pts)</strong> A running server with <code>morgan('dev')</code> registered at the top produced these three lines (response times vary from run to run, and byte counts vary with what each route sends — the format is what matters):</p>
+<pre><code>GET / 200 2.047 ms - 4
+GET /missing-test 404 1.073 ms - 26
+POST /api/books 201 9.261 ms - 55</code></pre>
+<p class="stem">(a) In the second line, what does each of <code>404</code>, <code>1.073 ms</code>, and <code>26</code> mean? (b) In the third line: what happened, and which field tells you it succeeded? (c) A classmate registers <code>morgan</code> <em>below</em> their routes, and their diary shows nothing at all for their API calls. In one or two sentences: why — and what does that teach about where a logger belongs on the line?</p></div>
+
+<div class="q"><p class="stem"><strong>C4. Semantic versioning, again. (4 pts)</strong> Same rules as Week 1 — version numbers are <code>major.minor.patch</code>. A made-up package keeps the arithmetic honest: your <code>package.json</code> lists <code>"diary-logger": "^3.2.0"</code>. (a) diary-logger 3.3.0 is released. On a fresh install with no lock file, do you get it? Why or why not? (b) diary-logger 4.0.0 is released. Same question. (c) How does the range <code>~3.2.0</code> behave differently from <code>^3.2.0</code> — which versions can each one accept? (d) Lock-file scenario: your range for diary-logger is <code>^3.2.0</code>, your <code>package-lock.json</code> pins 3.2.0, and diary-logger 3.5.0 now exists. With that lock file present, a fresh <code>npm install</code> gives you which version — and which file wins, the range or the lock?</p></div>
+
+<h2>Part D — Build It: The Line, Parameters, and a Gatekeeper <span class="pts">(25 points)</span></h2>
+<p>Keep building in the same <code>server.js</code> from Week 1 — the same file, grown, still listening on <strong>your personal port</strong> and still using the course <code>app.listen</code> pattern whose callback checks its <code>err</code> argument first. Your Week 1 routes stay in the file. After each edit to <code>server.js</code>, stop the running server with Ctrl+C and restart it with <code>node server.js</code> before running <code>curl</code> — and include the <code>curl</code> command itself when you paste terminal output, so your port is visible in the evidence. Your repository's final <code>server.js</code> is the submission for Part D's code; paste only the snippets and outputs each step asks for.</p>
+
+<div class="q"><p class="stem"><strong>D1. Your own station: logger and stamp. (7 pts)</strong> Write a hand-written middleware function and register it as the <strong>first <code>app.use()</code> line</strong> in the file, right after <code>const app = express();</code> — above the body translators and all routes. It does two jobs: (1) it stamps the request — <code>req.visitTime = Date.now();</code> — and (2) it logs one line, <code>Request: </code> followed by the method and URL (for example <code>Request: GET /about</code>). Then it hands the request on. Also add this route, which reads the stamp back:</p>
+<pre><code>app.get('/visit', (req, res) =&gt; {
+  res.json({ visitTime: req.visitTime });
+});</code></pre>
+<p class="stem">Evidence: (a) your middleware code; (b) the two <code>Request:</code> lines your terminal shows after you run <code>curl http://localhost:YOURPORT/about</code> and <code>curl http://localhost:YOURPORT/visit</code> (the logger line prints whatever the request's outcome — it is the line itself that is the evidence); (c) the exact response of the <code>/visit</code> request; (d) in one sentence: the stamp was attached by a different function than the one that reads it — why does that work? (Code 3 pts, evidence 3 pts, explanation 1 pt.)</p></div>
+
+<div class="q"><p class="stem"><strong>D2. The diary joins the line. (5 pts)</strong> Add <code>const morgan = require('morgan');</code> at the top of your file and register <code>app.use(morgan('dev'));</code> immediately <strong>after</strong> your D1 logger. Make sure <code>app.use(express.json());</code> is also registered before your routes (your Week 1 <code>express.urlencoded</code> line stays). Evidence: (a) paste the morgan lines your terminal shows for these two requests, run in this order: <code>curl http://localhost:YOURPORT/</code> and <code>curl http://localhost:YOURPORT/api/books/99</code> (the books API arrives in Part E — for now the second request is answered 404 by Express's built-in page, and the diary still records it); (b) in one sentence: what does the second diary line prove about a request for something that does not exist — did it reach your server or not? (Evidence 3 pts, explanation 2 pts.)</p></div>
+
+<div class="q"><p class="stem"><strong>D3. Parameters and query strings. (6 pts)</strong> Add the two routes from Section 2.1's <code>express-query.js</code> to your server: <code>GET /greet</code>, which answers with JSON <code>{"message":"Hello, NAME!"}</code> using the query value <code>name</code> and falling back to <code>stranger</code> when it is absent; and <code>GET /users/:id</code>, which answers with JSON naming the captured id as <code>userId</code>. Evidence — paste the exact response of each: (a) <code>curl "http://localhost:YOURPORT/greet?name=YOURNAME"</code> using your own first name; (b) <code>curl http://localhost:YOURPORT/greet</code>; (c) <code>curl http://localhost:YOURPORT/users/42</code>; (d) <code>curl http://localhost:YOURPORT/users/ada</code>. Then explain: (e) in response (c), why is <code>42</code> in quotes — what type is <code>req.params.id</code>, always? (f) In one sentence: does changing the query string ever change <em>which route</em> matches? (Routes and evidence 4 pts, explanations 2 pts.)</p></div>
+
+<div class="q"><p class="stem"><strong>D4. The gatekeeper. (7 pts)</strong> Section 2.2's gatekeeper pattern, exactly as published:</p>
+<pre><code>function requireToken(req, res, next) {
+  if (req.headers['x-token'] === 'let-me-in') {
+    next(); // token is good: move down the line
+  } else {
+    res.status(403).json({ error: 'Forbidden' }); // no next(): the line stops here
+  }
+}</code></pre>
+<p class="stem">Add the function to your server, and add this route, which uses it as a station in front of the handler (a route can have more than one handler — Section 2.1):</p>
+<pre><code>app.get('/api/secret', requireToken, (req, res) =&gt; {
+  res.json({ message: 'Welcome in' });
+});</code></pre>
+<p class="stem">Evidence: (a) run <code>curl -i http://localhost:YOURPORT/api/secret</code> with no header — paste the status line and the body; (b) run <code>curl -i http://localhost:YOURPORT/api/secret -H "x-token: let-me-in"</code> — paste the status line and the body; (c) your D1 logger logged <em>both</em> requests, yet in (a) the route handler never ran — in one or two sentences, explain how both of those things are true, naming which of the gatekeeper's two exits fired in (a) and which in (b). ((a) 2 pts, (b) 2 pts, (c) 3 pts.)</p></div>
+
+<h2>Part E — Hands-On Requests: the API, the Router, the Front End <span class="pts">(20 points)</span></h2>
+<p>Three builds, in order. E1 puts the books API in your <code>server.js</code>; E2 files it into a router without changing a single answer; E3 gives it a face.</p>
+
+<div class="q"><p class="stem"><strong>E1. The books API, live. (8 pts)</strong> Add <strong>lines 5–40</strong> of the Part B listing to your <code>server.js</code>, below your Part D routes: the in-memory <code>books</code> array with the two starter books, <code>nextId</code>, and all five operations — <code>GET /api/books</code>, <code>GET /api/books/:id</code>, <code>POST /api/books</code>, <code>PUT /api/books/:id</code>, <code>DELETE /api/books/:id</code> — with the listing's exact status codes and error bodies. Do <strong>not</strong> copy lines 1–3 or 42: your file already creates <code>app</code>, already registers <code>express.json()</code> (D2), and already listens on your personal port. Then restart your server and run this session <strong>in order</strong>, pasting each response exactly (use <code>-w " [status %{http_code}]"</code> where shown):</p>
+<pre><code>curl http://localhost:YOURPORT/api/books
+curl http://localhost:YOURPORT/api/books/2
+curl -X POST http://localhost:YOURPORT/api/books -H "Content-Type: application/json" -d '{"title":"The Hobbit","author":"J.R.R. Tolkien"}' -w " [status %{http_code}]"
+curl -X PUT http://localhost:YOURPORT/api/books/1 -H "Content-Type: application/json" -d '{"title":"Dune (revised)","author":"Frank Herbert"}'
+curl -X DELETE http://localhost:YOURPORT/api/books/2 -w "[status %{http_code}]"
+curl http://localhost:YOURPORT/api/books/99 -w " [status %{http_code}]"
+curl http://localhost:YOURPORT/api/books</code></pre>
+<p class="stem">Paste the API code you added into your answers document under E1 (Part E2 will move these handlers out of <code>server.js</code>, so the answers document is where this version lives), along with all seven responses. Note the DELETE's body is empty — the <code>[status 204]</code> is printed by <code>curl</code> itself, from the <code>-w</code> flag. (Code 2 pts; responses 6 pts — responses 1 and 2 together earn 1 pt, and responses 3 through 7 earn 1 pt each.)</p></div>
+
+<div class="q"><p class="stem"><strong>E2. File it: the books router. (7 pts)</strong> Reorganize, exactly as Section 2.6 does — the filing changes, the answers must not. Create the folder <code>routes</code> in your project and the file <code>routes/books.js</code>. It starts with these two lines:</p>
+<pre><code>const express = require('express');
+const router = express.Router();</code></pre>
+<p class="stem">It holds the <code>books</code> array and <code>nextId</code>, defines the five operations with paths <strong>relative</strong> to the mount point (<code>/</code> and <code>/:id</code>), and ends with <code>module.exports = router;</code>. In <code>server.js</code>, remove the five handlers, the array, <strong>and <code>nextId</code></strong>, then wire the router in where the handlers used to be (after <code>express.json()</code>) with these two lines — the <code>./</code> in the require matters:</p>
+<pre><code>const booksRouter = require('./routes/books');
+app.use('/api/books', booksRouter);</code></pre>
+<p class="stem"> Restart your server (restarting resets the collection to the two starter books — that is expected) and prove the refactor changed nothing: paste the responses of (a) <code>GET /api/books</code>, (b) <code>GET /api/books/99</code> with its status (use the same <code>-w</code> flag as in E1), and (c) one fresh POST of the Hobbit body from E1 with its status. Then answer: (d) inside the router, the list route is written as just <code>'/'</code> — in one sentence, why does it still answer <code>GET /api/books</code>? (Router and mount 3 pts, proof responses 3 pts, explanation 1 pt.)</p></div>
+
+<div class="q"><p class="stem"><strong>E3. The front end. (5 pts)</strong> Give the API a face, served by your own server. (1) Register <code>app.use(express.static('public'));</code> with your other <code>app.use</code> lines, after the body translators — which also places it above your Week 1 <code>GET /</code> route. (2) Create <code>public/index.html</code>: a page titled <code>Book list</code> with an <code>&lt;h1&gt;Book list&lt;/h1&gt;</code>, an empty <code>&lt;ul id="book-list"&gt;&lt;/ul&gt;</code>, a Title input with id <code>new-title</code>, an Author input with id <code>new-author</code>, and a button with id <code>add-btn</code> and <code>type="button"</code> labeled <code>Add book</code>. Do <strong>not</strong> wrap the inputs and button in a <code>&lt;form&gt;</code> tag — a submitting form would reload the page, which is exactly what a single-page app never does. Put <code>&lt;script src="/app.js"&gt;&lt;/script&gt;</code> as the last line inside <code>&lt;body&gt;</code>, so the elements exist before the script looks for them. (3) Create <code>public/app.js</code> following Section 2.5's vanilla pattern: on load, <code>fetch('/api/books')</code>, check <code>res.ok</code>, parse with <code>res.json()</code>, keep the array as your state, and render it — one <code>&lt;li&gt;</code> per book, built with <code>document.createElement</code> and <code>textContent</code> (never <code>innerHTML</code> with book data), the title in a <code>&lt;strong&gt;</code> followed by <code> by </code> and the author. The Add book button reads both inputs, ignores the click if either is blank, and sends exactly this request:</p>
+<pre><code>fetch('/api/books', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ title: title, author: author })
+})</code></pre>
+<p class="stem">— then checks <code>res.ok</code> before parsing, pushes <em>the book the server returns</em> into the state, re-renders, and clears both inputs. (Without that <code>Content-Type</code> header the server never translates the body, and the POST fails — Part F returns to that failure.) Restart your server — started with <code>node server.js</code> from inside the project folder, as always, so <code>express.static</code> takes effect and the collection resets to the two starter books — then open <code>http://localhost:YOURPORT/</code> in your browser. Heads-up: from this step on, <code>/</code> shows your book page instead of your Week 1 home route's sentence. Evidence: (a) your complete <code>public/app.js</code>; (b) a screenshot of the page, address bar visible showing your port, with the two starter books plus one more book you added through the form; (c) two one-sentence answers: what is the Section 2.3 name for a static file answering a request before a later route can — and why does your page's <code>fetch('/api/books')</code> work with no CORS setup at all? (app.js 3 pts, screenshot 1 pt — <code>index.html</code> is graded through the screenshot — (c) 1 pt.)</p></div>
+
+<h2>Part F — Debugging and Error Handling <span class="pts">(15 points)</span></h2>
+<p>Week 2's debugging table says almost every bug this week is a line problem: a station missing, misplaced, or refusing to move the belt. Diagnose by symptom.</p>
+
+<div class="q"><p class="stem"><strong>F1. The request that hangs. (3 pts)</strong> A student's server uses this logger, and now <em>every</em> request spins forever — no response, no error, yet each request's log line still prints. The logger:</p>
+<pre><code>app.use((req, res, next) =&gt; {
+  console.log(req.method + ' ' + req.url);
+});</code></pre>
+<p class="stem">(a) In one sentence: what is wrong with this function? (b) What is the fix? (c) The server is not crashed — in one sentence, where exactly is the request stuck?</p></div>
+
+<div class="q"><p class="stem"><strong>F2. The route that does nothing. (3 pts)</strong> A student adds <code>public/index.html</code> to their project and registers <code>app.use(express.static('public'));</code> near the top of the file, <em>above</em> their existing route:</p>
+<pre><code>app.get('/', (req, res) =&gt; {
+  res.send('Welcome to Web Development II');
+});</code></pre>
+<p class="stem">Now <code>GET /</code> shows the file's page, and the route's sentence never appears. (a) Who is answering <code>GET /</code>? (b) Why — what rule about the line decides it? (c) Name one change that would make the route answer again.</p></div>
+
+<div class="q"><p class="stem"><strong>F3. The body that never arrives. (3 pts)</strong> A student sends <code>POST /api/books</code> with the header <code>Content-Type: application/json</code> and the body <code>{"title":"Dune","author":"Frank Herbert"}</code>. The request fails with status 500, and their terminal shows:</p>
+<pre><code>TypeError: Cannot read properties of undefined (reading 'title')</code></pre>
+<p class="stem">on the POST handler's line <code>title: req.body.title</code>. Their <code>server.js</code> registers <code>express.urlencoded({ extended: true })</code> above the routes — a leftover from Week 1's form — and no other body translator. (a) In one sentence: what is <code>req.body</code> when the POST handler runs, and why? (b) Write the single line that fixes it, and state where in <code>server.js</code> it must go. (c) In one sentence: why didn't <code>express.urlencoded</code> prevent this?</p></div>
+
+<div class="q"><p class="stem"><strong>F4. The last two stations. (6 pts)</strong> Finish your app the way Section 2.6 finishes it. (1) Add this route, with your other routes:</p>
+<pre><code>app.get('/boom', (req, res) =&gt; {
+  throw new Error('Boom: demonstration failure');
+});</code></pre>
+<p class="stem">(2) After <strong>all</strong> routes and routers (and above <code>app.listen</code>), add the 404 handler; (3) after it, the error-handling middleware:</p>
+<pre><code>app.use((req, res) =&gt; {
+  res.status(404).json({ error: 'Not found' });
+});
+
+app.use((err, req, res, next) =&gt; {
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});</code></pre>
+<p class="stem">Restart and submit: (a) <code>curl http://localhost:YOURPORT/nope -w " [status %{http_code}]"</code> — the exact response; (b) <code>curl http://localhost:YOURPORT/api/books/99 -w " [status %{http_code}]"</code> — the exact response; (c) (a) and (b) share a status but not a body — in one or two sentences, who sent each one, and what made the difference? (d) <code>curl http://localhost:YOURPORT/boom -w " [status %{http_code}]"</code> — the exact response — plus the first line of the error your terminal logged for it, and one more request of your choice proving the server is still alive; and in one sentence: what did the error handler do with the real error, and why doesn't the client ever see it? (Placement and code 2 pts, (a) and (b) 2 pts, (c) 1 pt, (d) 1 pt.)</p></div>
+
+<hr>
+<p class="small"><strong>Before you submit, check:</strong> answers document labeled by question number · complete final <code>server.js</code> (Week 1 routes plus Parts D, E2's router mount, E3's <code>express.static</code> line, and F4, with the books handlers living in <code>routes/books.js</code>) · <code>routes/books.js</code> and the <code>public/</code> folder in the repo · <code>package.json</code> and <code>package-lock.json</code> committed in the repo and the morgan line pasted at C1 · every "paste the output" item actually pasted · your port is the same everywhere · no <code>node_modules</code> and no real secrets anywhere in your repo. Point values: A 10 · B 15 · C 15 · D 25 · E 20 · F 15 — 100 total.</p>
+
+</body>
+</html>
